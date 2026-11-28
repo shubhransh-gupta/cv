@@ -68,7 +68,7 @@
 - **toknt** (https://github.com/shubhransh-gupta/toknt): Local-first AST context and token optimizer for AI coding agents (Cursor, Claude Code, OpenAI Codex).
 - **ShubhranshProxy** (https://github.com/shubhransh-gupta/ShubhranshProxy): Native macOS HTTP(S) debugging proxy in Swift 6 with traffic inspection, Map Local, and HAR export.
 - **MirrorLock** (https://github.com/shubhransh-gupta/mirrorLock): Native macOS menu bar security utility allowing observation of autonomous AI agents while locking inputs with Touch ID.
-- **Courier City** (https://github.com/shubhransh-gupta/courier-city): 60 FPS browser-based 3D open-world simulation engine with rigid-body vehicle dynamics.
+- **Courier City** (https://github.com/shubhransh-gupta/courier-city · Live: https://shubhransh-gupta.github.io/courier-city/): GTA-inspired 3D open-world browser game powered by Three.js and Cannon-ES physics across 3,600+ lines of procedural rendering without external 3D asset downloads. Drive vehicles, pilot aircraft, and navigate Bangalore landmarks at 60 FPS.
 - **JSONLens** (https://github.com/shubhransh-gupta/jsonlens): Privacy-first client-side JSON playground for semantic diffs and graph visualization.
 
 ---

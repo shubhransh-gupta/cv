@@ -40,8 +40,8 @@ Native macOS network debugging proxy written in Swift 6. Features on-the-fly SSL
 ### MirrorLock (https://github.com/shubhransh-gupta/mirrorLock)
 Native macOS utility that locks mouse, keyboard, and window focus so an autonomous AI agent can operate visually while preventing human accidental input, unlocked securely via Touch ID.
 
-### Courier City (https://github.com/shubhransh-gupta/courier-city)
-Browser-based 3D open-world transit simulation running at 60 FPS across 8 Indian metropolitan cities. Built with Three.js, WebGL, rigid-body physics, and official Survey of India boundary GIS data.
+### Courier City (https://github.com/shubhransh-gupta/courier-city · Live: https://shubhransh-gupta.github.io/courier-city/)
+A GTA-inspired 3D open-world browser game powered by Three.js and Cannon-ES physics across 3,600+ lines of procedural rendering without external 3D asset downloads. Drive vehicles, pilot aircraft, and navigate Bangalore's Silk Board interchange, Vidhana Soudha, and landmarks in real-time locked at 60 FPS.
 
 ### RebelRoutes India (https://github.com/shubhransh-gupta/rebelroutes-india)
 Multimodal urban navigation laboratory for Indian transit corridors, utilizing Python FastAPI, graph theory heuristics, and open street data to discover non-gridlock routes.

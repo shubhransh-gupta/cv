@@ -916,7 +916,7 @@
       year: '2025 – Present',
       impact: '100% automated multi-pass reviewer with zero synthetic drift',
       linkText: 'github.com/shubhransh-gupta/PR-Forge ↗',
-      linkUrl: 'https://github.com/shubhransh-gupta',
+      linkUrl: 'https://github.com/shubhransh-gupta/PR-Forge',
       overview: 'PR Forge automates distributed Git code review, static AST linting, and automated patch validation across large modular codebases. Engineered with Swift concurrency actors and strict sandboxed execution.',
       architecture: [
         'Built with autonomous agent workflows that analyze diff chunks against AST symbol graphs.',
@@ -931,8 +931,8 @@
       scope: 'Compiler Design, Code Generation, SwiftUI AST',
       year: '2024 – 2025',
       impact: 'Reduces Figma/Asset handoff cycle from days to under 30 seconds',
-      linkText: 'github.com/shubhransh-gupta ↗',
-      linkUrl: 'https://github.com/shubhransh-gupta',
+      linkText: 'github.com/shubhransh-gupta/ZipToSwiftUI ↗',
+      linkUrl: 'https://github.com/shubhransh-gupta/ZipToSwiftUI',
       overview: 'Zip to SwiftUI takes packaged asset bundles, vector SVG/PDF definitions, and layout JSON to generate production-ready, clean SwiftUI view components following MVVM/TCA conventions.',
       architecture: [
         'Deterministic AST code synthesizer generating pure Swift 6 thread-safe views.',
@@ -957,35 +957,35 @@
       ]
     },
     'courier-city': {
-      title: 'Courier City',
-      intro: 'High-Concurrency Autonomous Routing & Spatial Logistics Simulator',
-      client: 'Systems Architecture Lab',
-      scope: 'Spatial Routing, Swift 6 Concurrency, Metal Shaders',
-      year: '2025',
-      impact: 'Simulating 10,000+ autonomous agents with sub-millisecond dispatch',
-      linkText: 'github.com/shubhransh-gupta/Courier-City ↗',
-      linkUrl: 'https://github.com/shubhransh-gupta',
-      overview: 'Courier City is a real-time spatial logistics and delivery dispatch engine simulating tens of thousands of active couriers with shortest-path routing, constraint satisfaction, and Metal GPU pathfinding.',
+      title: 'Courier City — 3D Open World Browser Game',
+      intro: 'GTA-Inspired 3D Open-World Simulation & Physics Engine in Browser',
+      client: 'Interactive 3D Graphics & Game Engine Lab',
+      scope: 'Three.js, Cannon-ES Physics, WebGL 60 FPS, Procedural City',
+      year: '2026',
+      impact: '3,600+ lines of procedural rendering locked at 60 FPS in browser with 0 external 3D asset downloads',
+      linkText: 'Play Live Game ↗',
+      linkUrl: 'https://shubhransh-gupta.github.io/courier-city/',
+      overview: 'Courier City is a GTA-inspired 3D open-world browser game powered by Three.js and Cannon-ES physics across 3,600+ lines of procedural rendering without external 3D asset downloads. Drive vehicles, pilot aircraft, and navigate Bangalore\'s Silk Board interchange, Vidhana Soudha, and landmarks in real-time.',
       architecture: [
-        'Built with actor-isolated dispatch pools eliminating thread contention across 10k+ concurrent routing calculations.',
-        'Custom spatial A* graph partitioner running in parallel across Apple Silicon CPU/GPU cores.',
-        'Zero-allocation memory models for tick-by-tick real-time courier state updates.'
+        'Procedural 3D city generation with zero external asset downloads — buildings, roads, and monuments synthesized dynamically via Three.js geometries.',
+        'Rigid-body vehicle physics and aerodynamics computed with Cannon-ES, supporting ground vehicle drifting, collisions, and flight dynamics.',
+        'Optimized WebGL rendering pipeline locked at 60 FPS with distance frustum culling, dynamic shadow maps, and minimal draw calls.'
       ]
     },
     'shubhransh-proxy': {
       title: 'Shubhransh Proxy',
-      intro: 'High-Throughput Local Network Interception & SSL Decryption Suite',
+      intro: 'Native macOS HTTP(S) Proxy & SSL Decryption Suite',
       client: 'Developer Systems Lab (Paid Membership)',
-      scope: 'Network Extension, TLS Man-in-the-Middle, Traffic Simulation',
+      scope: 'Network Extension, Swift 6, TLS Decryption, Traffic Simulation',
       year: '2024 – Present',
-      impact: 'Zero-config local traffic interception for iOS simulators and physical devices',
-      linkText: 'Explore Tool & Membership ↗',
-      linkUrl: 'services.html',
-      overview: 'Shubhransh Proxy is a dedicated developer networking platform enabling iOS engineers to inspect HTTP/1.1 and HTTP/2 payloads, inject mock latency, simulate network dropped packets, and rewrite API responses on the fly.',
+      impact: 'Zero-config local traffic interception with Map Local & HAR export',
+      linkText: 'shubhransh-gupta.github.io/ShubhranshProxy ↗',
+      linkUrl: 'https://shubhransh-gupta.github.io/ShubhranshProxy/',
+      overview: 'Shubhransh Proxy is a native macOS developer networking platform written in Swift enabling iOS engineers to inspect HTTP/1.1 and HTTP/2 payloads, perform on-the-fly SSL decryption, mock endpoints with Map Local, and export streaming HAR files.',
       architecture: [
-        'Engineered with Network.framework and custom Swift NIO channels for microsecond-latency packet inspection.',
+        'Engineered with native Swift and Network.framework channels for microsecond-latency packet inspection.',
         'Local CA certificate generator allowing seamless dynamic TLS/SSL MITM decryption.',
-        'Mocking rule engine supporting regex request matching, status overriding, and payload mutation.'
+        'Mocking rule engine supporting regex request matching, Map Local overrides, and streaming HAR exports.'
       ]
     },
     'ragnoid': {
