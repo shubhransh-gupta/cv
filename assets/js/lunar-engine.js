@@ -7,6 +7,9 @@
 (function () {
   'use strict';
 
+  // Global loading state flag for accelerated 3D procedural moon rotation
+  window.__lunarLoading = !!document.getElementById('lunar-loader');
+
   /* ==========================================================================
      1. PROCEDURAL 3D LUNAR SPHERE (REVERSE-ENGINEERED FROM RMOON.ME)
      ========================================================================== */
@@ -44,7 +47,8 @@
       this.cu = 0.4;
       this.lu = 1400;
       this.uu = 3;
-      this.du = 6.5;   // Faster cosmic spin rate (visible smooth rotation)
+      this.du = 6.5;   // Base cosmic cruising spin rate (deg/s)
+      this.activeDu = (typeof window !== 'undefined' && window.__lunarLoading) ? 36.0 : 6.5; // High-velocity spin during loading phase
       this.fu = 1.6;   // Satellite rate (visibly orbiting dot)
       this.pu = 50;
       this.mu = 720;
@@ -560,7 +564,9 @@
         const dt = now - this.ze;
         if (dt >= this.pu) {
           this.ze = now;
-          this.Me = (this.Me + (this.du * dt) / 1000) % 360;
+          const targetDu = (typeof window !== 'undefined' && window.__lunarLoading) ? 36.0 : this.du;
+          this.activeDu += (targetDu - this.activeDu) * 0.08;
+          this.Me = (this.Me + (this.activeDu * dt) / 1000) % 360;
           this.Ne = (this.Ne + (this.fu * dt) / 1000) % 360;
         }
       } else {
@@ -1366,11 +1372,13 @@
           requestAnimationFrame(step);
         } else {
           setTimeout(() => {
+            window.__lunarLoading = false;
+            document.body.classList.remove('is-loading');
             loader.classList.add('is-loaded');
             window.dispatchEvent(new CustomEvent('lunar:earth-ready'));
             setTimeout(() => {
               try { loader.remove(); } catch (e) {}
-            }, 800);
+            }, 850);
           }, 150);
         }
       };

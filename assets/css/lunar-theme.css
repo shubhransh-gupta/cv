@@ -2391,20 +2391,21 @@ button {
 }
 
 /* ==========================================================================
-   INITIAL EARTH TELEMETRY PRELOADER (2.4s TELEMETRY CALIBRATION)
+   INITIAL 3D MOON TELEMETRY PRELOADER (2.4s TELEMETRY CALIBRATION)
    ========================================================================== */
 .lunar-loader-overlay {
   position: fixed;
   inset: 0;
-  z-index: 999999;
-  background: #08080a;
+  z-index: 50;
+  background: transparent;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
+  padding-bottom: clamp(60px, 14vh, 120px);
   opacity: 1;
   visibility: visible;
   transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.65s;
-  pointer-events: auto;
+  pointer-events: none;
 }
 
 .lunar-loader-overlay.is-loaded {
@@ -2413,101 +2414,86 @@ button {
   pointer-events: none;
 }
 
+/* State during initial loading: hide hero copy and sidebars so the rotating 3D Moon is the sole focal point */
+body.is-loading .nh-copy,
+body.is-loading .nh-clients,
+body.is-loading .lunar-topbar,
+body.is-loading .sd-dock {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+body.is-loading .nh-copy {
+  transform: translateY(24px);
+}
+
+body.is-loading .nh-clients {
+  transform: translateX(-24px);
+}
+
+body.is-loading .lunar-topbar {
+  transform: translateY(-20px);
+}
+
+body.is-loading .sd-dock {
+  transform: translate(-50%, 28px);
+}
+
+body.is-loading .nh-moon__grab {
+  pointer-events: none;
+}
+
+.nh-copy,
+.nh-clients,
+.lunar-topbar,
+.sd-dock {
+  transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 .lunar-loader-content {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
+  gap: 14px;
   text-align: center;
-  padding: 24px;
+  padding: 16px 24px;
   max-width: 440px;
   width: 90%;
-}
-
-.lunar-loader-reticle {
-  position: relative;
-  width: 120px;
-  height: 120px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.lunar-loader-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px dashed rgba(120, 190, 255, 0.3);
-}
-
-.lunar-loader-spin {
-  position: absolute;
-  inset: -5px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  border-top-color: var(--lunar-blue);
-  border-right-color: rgba(120, 190, 255, 0.45);
-  animation: lunar-loader-rotate 1.6s linear infinite;
-}
-
-.lunar-loader-cross {
-  position: absolute;
-  inset: 16px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.lunar-loader-cross::before,
-.lunar-loader-cross::after {
-  content: '';
-  position: absolute;
-  background: rgba(120, 190, 255, 0.35);
-}
-
-.lunar-loader-cross::before {
-  top: -8px;
-  bottom: -8px;
-  left: 50%;
-  width: 1px;
-  transform: translateX(-50%);
-}
-
-.lunar-loader-cross::after {
-  left: -8px;
-  right: -8px;
-  top: 50%;
-  height: 1px;
-  transform: translateY(-50%);
+  pointer-events: none;
 }
 
 .lunar-loader-pct {
   font-family: var(--font-mono);
-  font-size: 22px;
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
   font-weight: 700;
   color: #cfeaff;
   letter-spacing: 0.05em;
-  z-index: 2;
-  text-shadow: 0 0 16px rgba(120, 190, 255, 0.6);
+  text-shadow: 0 0 20px rgba(120, 190, 255, 0.6);
+  line-height: 1;
 }
 
 .lunar-loader-meta {
   width: 100%;
+  max-width: 320px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  align-items: center;
+  gap: 10px;
 }
 
 .lunar-loader-status {
   font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--text-muted);
+  letter-spacing: 0.14em;
+  color: var(--lunar-ice);
   text-transform: uppercase;
+  text-shadow: 0 0 10px rgba(120, 190, 255, 0.4);
 }
 
 .lunar-loader-bar-track {
-  width: 100%;
-  height: 3px;
+  width: 220px;
+  max-width: 100%;
+  height: 2px;
   background: rgba(255, 255, 255, 0.08);
   border-radius: 2px;
   overflow: hidden;
@@ -2517,9 +2503,9 @@ button {
 .lunar-loader-bar {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #1f94ff 0%, #78beff 70%, #cfeaff 100%);
+  background: linear-gradient(90deg, #1f94ff 0%, #78beff 70%, #ffffff 100%);
   border-radius: 2px;
-  box-shadow: 0 0 10px rgba(120, 190, 255, 0.6);
+  box-shadow: 0 0 12px rgba(120, 190, 255, 0.8);
   transition: width 0.08s linear;
 }
 
@@ -2532,9 +2518,9 @@ button {
   font-size: 10px;
   color: var(--text-dim);
   letter-spacing: 0.08em;
+  white-space: nowrap;
 }
 
-@keyframes lunar-loader-rotate {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+.lunar-loader-telemetry span {
+  white-space: nowrap;
 }

@@ -72,26 +72,21 @@
   </script>
 
   <!-- Favicon & Fonts -->
-  <link rel="icon" href="favicon.svg?v=16" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/images/sg-mark.svg?v=16">
+  <link rel="icon" href="favicon.svg?v=17" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/images/sg-mark.svg?v=17">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/lunar-theme.css?v=16">
+  <link rel="stylesheet" href="assets/css/lunar-theme.css?v=17">
 </head>
-<body>
+<body class="is-loading">
 
   <!-- ====================================================================
-       INITIAL EARTH PRELOADER (2.4s TELEMETRY CALIBRATION)
+       INITIAL 3D MOON TELEMETRY PRELOADER (2.4s TELEMETRY CALIBRATION)
        ==================================================================== -->
-  <div id="lunar-loader" class="lunar-loader-overlay" role="status" aria-live="polite" aria-label="Loading 3D Orbital Earth Simulation">
+  <div id="lunar-loader" class="lunar-loader-overlay" role="status" aria-live="polite" aria-label="Loading 3D Moon Simulation">
     <div class="lunar-loader-content">
-      <div class="lunar-loader-reticle">
-        <div class="lunar-loader-ring"></div>
-        <div class="lunar-loader-spin"></div>
-        <div class="lunar-loader-cross"></div>
-        <div class="lunar-loader-pct" id="lunar-loader-pct">00%</div>
-      </div>
+      <div class="lunar-loader-pct" id="lunar-loader-pct">00%</div>
       <div class="lunar-loader-meta">
         <div class="lunar-loader-status" id="lunar-loader-status">INITIALIZING 3D ORBITAL SIMULATION...</div>
         <div class="lunar-loader-bar-track">
@@ -810,6 +805,6 @@
   </div>
 
   <!-- Engine Scripts -->
-  <script src="assets/js/lunar-engine.js?v=16"></script>
+  <script src="assets/js/lunar-engine.js?v=17"></script>
 </body>
 </html>
