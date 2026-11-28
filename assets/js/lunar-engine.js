@@ -588,8 +588,17 @@
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      const w = (canvas.width = 160);
-      const h = (canvas.height = 200);
+      const dpr = window.devicePixelRatio || 2;
+      const displayW = 170;
+      const displayH = 215;
+      canvas.width = displayW * dpr;
+      canvas.height = displayH * dpr;
+      canvas.style.width = displayW + 'px';
+      canvas.style.height = displayH + 'px';
+      ctx.scale(dpr, dpr);
+
+      ctx.fillStyle = '#09090c';
+      ctx.fillRect(0, 0, displayW, displayH);
 
       // Procedural stippled biometric portrait
       const img = new Image();
@@ -597,29 +606,58 @@
       img.src = 'assets/images/profile.png';
       img.onload = () => {
         const off = document.createElement('canvas');
-        off.width = w;
-        off.height = h;
+        off.width = displayW;
+        off.height = displayH;
         const octx = off.getContext('2d');
-        octx.drawImage(img, 0, 0, w, h);
-        const data = octx.getImageData(0, 0, w, h).data;
+        if (!octx) return;
 
-        ctx.fillStyle = '#0b0b0d';
-        ctx.fillRect(0, 0, w, h);
+        // Cover fit aspect ratio
+        const imgAspect = img.width / img.height;
+        const boxAspect = displayW / displayH;
+        let sW, sH, sX, sY;
+        if (imgAspect > boxAspect) {
+          sH = img.height;
+          sW = img.height * boxAspect;
+          sX = (img.width - sW) / 2;
+          sY = 0;
+        } else {
+          sW = img.width;
+          sH = img.width / boxAspect;
+          sX = 0;
+          sY = (img.height - sH) / 2;
+        }
+        octx.drawImage(img, sX, sY, sW, sH, 0, 0, displayW, displayH);
 
-        const step = 3;
-        for (let y = 0; y < h; y += step) {
-          for (let x = 0; x < w; x += step) {
-            const idx = (y * w + x) * 4;
-            const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
-            if (lum > 40) {
-              const r = (lum / 255) * 1.5;
-              ctx.fillStyle = `rgba(207, 234, 255, ${Math.min(1, lum / 200)})`;
+        const imgData = octx.getImageData(0, 0, displayW, displayH);
+        const data = imgData.data;
+
+        ctx.fillStyle = '#09090c';
+        ctx.fillRect(0, 0, displayW, displayH);
+
+        // Stippled pixelated point-cloud portrait matching Tier 1 & 3D Moon
+        const step = 2.5;
+        for (let y = 0; y < displayH; y += step) {
+          for (let x = 0; x < displayW; x += step) {
+            const px = Math.floor(x);
+            const py = Math.floor(y);
+            const idx = (py * displayW + px) * 4;
+            let lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+            lum = Math.pow(lum / 255, 1.25) * 255;
+            if (lum > 25) {
+              const r = (lum / 255) * (step * 0.72);
+              const alpha = Math.min(1, (lum / 255) * 1.15);
+              ctx.fillStyle = `rgba(207, 234, 255, ${alpha.toFixed(2)})`;
               ctx.beginPath();
-              ctx.arc(x, y, r, 0, Math.PI * 2);
+              ctx.arc(x, y, Math.max(0.65, r), 0, Math.PI * 2);
               ctx.fill();
             }
           }
         }
+      };
+      img.onerror = () => {
+        const fallbackImg = document.getElementById('id-portrait-img');
+        if (fallbackImg) fallbackImg.style.display = 'block';
+        if (canvas) canvas.style.display = 'none';
       };
     }
 
@@ -1284,6 +1322,64 @@
   }
 
   /* ==========================================================================
+     11. LUNAR EARTH PRELOADER CONTROLLER (2.4s TELEMETRY CALIBRATION)
+     ========================================================================== */
+  class LunarPreloaderController {
+    static init() {
+      const loader = document.getElementById('lunar-loader');
+      if (!loader) return;
+
+      const pctEl = document.getElementById('lunar-loader-pct');
+      const barEl = document.getElementById('lunar-loader-bar');
+      const statusEl = document.getElementById('lunar-loader-status');
+
+      // 2.4 seconds static loading action allowing 3D orbital simulation to spin up
+      const totalDuration = 2400;
+      const startTime = performance.now();
+
+      const statuses = [
+        { t: 0.0, msg: 'INITIALIZING 3D ORBITAL SIMULATION...' },
+        { t: 0.35, msg: 'CALIBRATING POINT-CLOUD TELEMETRY...' },
+        { t: 0.70, msg: 'RESOLVING GEODETIC ORBITS...' },
+        { t: 0.92, msg: 'SYSTEM READY // ACCESS GRANTED' }
+      ];
+
+      const step = (now) => {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / totalDuration);
+        const easeProgress = Math.min(1, Math.pow(progress, 0.92));
+        const pct = Math.floor(easeProgress * 100);
+
+        if (pctEl) pctEl.textContent = (pct < 10 ? '0' : '') + pct + '%';
+        if (barEl) barEl.style.width = pct + '%';
+
+        if (statusEl) {
+          for (let i = statuses.length - 1; i >= 0; i--) {
+            if (progress >= statuses[i].t) {
+              statusEl.textContent = statuses[i].msg;
+              break;
+            }
+          }
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          setTimeout(() => {
+            loader.classList.add('is-loaded');
+            window.dispatchEvent(new CustomEvent('lunar:earth-ready'));
+            setTimeout(() => {
+              try { loader.remove(); } catch (e) {}
+            }, 800);
+          }, 150);
+        }
+      };
+
+      requestAnimationFrame(step);
+    }
+  }
+
+  /* ==========================================================================
      GLOBAL INITIALIZATION (RELIABLE BOOTSTRAPPER)
      ========================================================================== */
   const safeRun = (label, fn) => {
@@ -1295,6 +1391,9 @@
   };
 
   const boot = () => {
+    // 0. Initialize Preloader immediately so loading curtain displays smoothly
+    safeRun('Preloader', () => LunarPreloaderController.init());
+
     // 1. Initialize Floating Dock & Contact Popover FIRST so contact is ALWAYS reactive!
     safeRun('FloatingDock', () => FloatingDockController.init());
 

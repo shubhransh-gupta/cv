@@ -1614,6 +1614,8 @@ button {
   height: 100%;
   object-fit: cover;
   display: block;
+  filter: grayscale(100%) contrast(160%) brightness(90%);
+  image-rendering: pixelated;
 }
 
 .id-portrait-canvas {
@@ -2352,4 +2354,159 @@ button {
   font-size: 11px;
   color: var(--lunar-ice);
   font-weight: 600;
+}
+
+.sv-tool-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ==========================================================================
+   INITIAL EARTH TELEMETRY PRELOADER (2.4s TELEMETRY CALIBRATION)
+   ========================================================================== */
+.lunar-loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: #08080a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.65s;
+  pointer-events: auto;
+}
+
+.lunar-loader-overlay.is-loaded {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.lunar-loader-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  text-align: center;
+  padding: 24px;
+  max-width: 440px;
+  width: 90%;
+}
+
+.lunar-loader-reticle {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lunar-loader-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px dashed rgba(120, 190, 255, 0.3);
+}
+
+.lunar-loader-spin {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: var(--lunar-blue);
+  border-right-color: rgba(120, 190, 255, 0.45);
+  animation: lunar-loader-rotate 1.6s linear infinite;
+}
+
+.lunar-loader-cross {
+  position: absolute;
+  inset: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.lunar-loader-cross::before,
+.lunar-loader-cross::after {
+  content: '';
+  position: absolute;
+  background: rgba(120, 190, 255, 0.35);
+}
+
+.lunar-loader-cross::before {
+  top: -8px;
+  bottom: -8px;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+}
+
+.lunar-loader-cross::after {
+  left: -8px;
+  right: -8px;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.lunar-loader-pct {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 700;
+  color: #cfeaff;
+  letter-spacing: 0.05em;
+  z-index: 2;
+  text-shadow: 0 0 16px rgba(120, 190, 255, 0.6);
+}
+
+.lunar-loader-meta {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lunar-loader-status {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.lunar-loader-bar-track {
+  width: 100%;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+
+.lunar-loader-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #1f94ff 0%, #78beff 70%, #cfeaff 100%);
+  border-radius: 2px;
+  box-shadow: 0 0 10px rgba(120, 190, 255, 0.6);
+  transition: width 0.08s linear;
+}
+
+.lunar-loader-telemetry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+}
+
+@keyframes lunar-loader-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }

@@ -19,12 +19,12 @@
   <meta name="application-name" content="Shubhransh Gupta">
   <meta name="apple-mobile-web-app-title" content="Shubhransh Gupta">
 
-  <link rel="icon" href="favicon.svg?v=14" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/images/sg-mark.svg?v=14">
+  <link rel="icon" href="favicon.svg?v=15" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/images/sg-mark.svg?v=15">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/lunar-theme.css?v=14">
+  <link rel="stylesheet" href="assets/css/lunar-theme.css?v=15">
 </head>
 <body>
 
@@ -46,10 +46,11 @@
   <main class="lunar-container id-layout">
     <!-- Classified Identity Card -->
     <div class="id-card" role="region" aria-label="Candidate Dossier Card">
-      <!-- Left Column: Real Profile Photo with Cybernetic Frame -->
+      <!-- Left Column: Biometric Pixelated Portrait -->
       <div class="id-portrait-col">
         <div class="id-portrait-box">
-          <img src="assets/images/profile.png" alt="Shubhransh Gupta — Senior iOS Engineer &amp; Mobile Architect" class="id-portrait-img">
+          <canvas id="id-portrait-canvas" class="id-portrait-canvas"></canvas>
+          <img id="id-portrait-img" src="assets/images/profile.png" alt="Shubhransh Gupta — Senior iOS Engineer &amp; Mobile Architect" class="id-portrait-img" style="display: none;">
           <div class="id-portrait-scanline"></div>
           <div class="id-portrait-corner id-c-tl"></div>
           <div class="id-portrait-corner id-c-tr"></div>
@@ -330,6 +331,6 @@
     </div>
   </div>
 
-  <script src="assets/js/lunar-engine.js?v=14"></script>
+  <script src="assets/js/lunar-engine.js?v=15"></script>
 </body>
 </html>
