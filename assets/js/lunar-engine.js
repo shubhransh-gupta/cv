@@ -671,10 +671,19 @@
       render();
     }
 
-    static updateLiveClock(elementId) {
-      const el = document.getElementById(elementId);
-      if (!el) return;
+    static updateLiveClock(target = 'id-live-clock') {
+      const getElements = () => {
+        if (target.startsWith('#') || target.startsWith('.') || target.startsWith('[')) {
+          return Array.from(document.querySelectorAll(target));
+        }
+        const byId = document.getElementById(target);
+        if (byId) return [byId];
+        return Array.from(document.querySelectorAll(target));
+      };
+
       const update = () => {
+        const elements = getElements();
+        if (!elements.length) return;
         const d = new Date();
         const istOffset = 5.5 * 60 * 60 * 1000;
         const istDate = new Date(d.getTime() + (d.getTimezoneOffset() * 60000) + istOffset);
@@ -683,7 +692,10 @@
         const s = String(istDate.getSeconds()).padStart(2, '0');
         const ampm = h >= 12 ? 'PM' : 'AM';
         h = h % 12 || 12;
-        el.textContent = `${h}:${m}:${s} ${ampm} (IST)`;
+        const timeStr = `${h}:${m}:${s} ${ampm} (IST)`;
+        elements.forEach((el) => {
+          el.textContent = timeStr;
+        });
       };
       update();
       setInterval(update, 1000);
@@ -722,7 +734,6 @@
         const isoY = (x, y, z) => (x + y) * Math.sin(Math.PI / 6) - z;
 
         if (type === 'brand') {
-          // Floating layered design system planes
           for (let layer = 0; layer < 3; layer++) {
             const zOff = layer * 28 + Math.sin(frame * 0.04 + layer) * 5;
             ctx.beginPath();
@@ -734,14 +745,12 @@
             ctx.closePath();
             ctx.stroke();
 
-            // Inner crosshairs
             ctx.fillStyle = 'rgba(207, 234, 255, 0.4)';
             ctx.beginPath();
             ctx.arc(isoX(0, 0), isoY(0, 0, zOff), 3, 0, Math.PI * 2);
             ctx.fill();
           }
         } else if (type === 'web') {
-          // Exploded device layers & UI panels
           for (let layer = 0; layer < 4; layer++) {
             const zOff = layer * 22 + Math.cos(frame * 0.035 + layer * 0.8) * 4;
             const w = 75;
@@ -755,7 +764,6 @@
             ctx.stroke();
           }
         } else {
-          // On-device AI neural torus / lattice
           const nodes = 12;
           const radius = 55;
           ctx.beginPath();
@@ -785,45 +793,18 @@
   }
 
   /* ==========================================================================
-     4. CIPHER TEXT DECRYPTOR (GLITCH SCRAMBLE REVEAL)
+     4. CIPHER TEXT DECRYPTOR (CLEAN RESOLUTION)
      ========================================================================== */
   class TextCipher {
     static init(selector) {
+      // Ensure titles and headings are cleanly displayed without garbled delay
       const elements = document.querySelectorAll(selector || '[data-cipher]');
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789//&_#+-*!';
-
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const el = entry.target;
-          observer.unobserve(el);
-
-          const final = el.getAttribute('data-cipher') || el.textContent.trim();
-          let step = 0;
-          const totalSteps = final.length + 8;
-
-          const timer = setInterval(() => {
-            let out = '';
-            for (let i = 0; i < final.length; i++) {
-              if (final[i] === ' ') {
-                out += ' ';
-              } else if (i < step - 4) {
-                out += final[i];
-              } else {
-                out += chars[Math.floor(Math.random() * chars.length)];
-              }
-            }
-            el.textContent = out;
-            step++;
-            if (step > totalSteps) {
-              el.textContent = final;
-              clearInterval(timer);
-            }
-          }, 35);
-        });
-      }, { threshold: 0.1 });
-
-      elements.forEach((el) => observer.observe(el));
+      elements.forEach((el) => {
+        const final = el.getAttribute('data-cipher');
+        if (final) {
+          el.textContent = final;
+        }
+      });
     }
   }
 
@@ -852,9 +833,10 @@
         contactBtn.addEventListener('click', toggleDrawer);
       }
 
-      // Bind all contact trigger buttons across the page
-      const allContactTriggers = document.querySelectorAll('#heroContactBtn, .contact-trigger, [data-contact-trigger]');
+      // Bind all external contact trigger buttons across the page (excluding dock button itself)
+      const allContactTriggers = document.querySelectorAll('#heroContactBtn, .contact-trigger:not(#sd-contact-btn), [data-contact-trigger]');
       allContactTriggers.forEach((btn) => {
+        if (btn === contactBtn) return;
         btn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -906,21 +888,6 @@
         });
 
         if (askClose) {
-          askClose.addEventListener('click', () => {
-            askModal.classList.remove('is-active');
-            document.body.style.overflow = '';
-          });
-        }
-
-        askModal.addEventListener('click', (e) => {
-          if (e.target === askModal) {
-            askModal.classList.remove('is-active');
-            document.body.style.overflow = '';
-          }
-        });
-      }
-    }
-  }
           askClose.addEventListener('click', () => {
             askModal.classList.remove('is-active');
             document.body.style.overflow = '';
@@ -1285,43 +1252,62 @@
   /* ==========================================================================
      GLOBAL INITIALIZATION (RELIABLE BOOTSTRAPPER)
      ========================================================================== */
-  const boot = () => {
-    // 1. Initialize Procedural Moon
-    const moonContainer = document.querySelector('.nh-moon');
-    if (moonContainer) {
-      new ProceduralMoon(moonContainer);
+  const safeRun = (label, fn) => {
+    try {
+      fn();
+    } catch (err) {
+      console.warn(`[LunarEngine] ${label} init notice:`, err);
     }
+  };
 
-    // 2. Initialize Biometrics if on About page
-    BiometricHUD.initPortrait('id-portrait-canvas');
-    BiometricHUD.initRadar('id-radar-canvas');
-    BiometricHUD.updateLiveClock('id-live-clock');
+  const boot = () => {
+    // 1. Initialize Floating Dock & Contact Popover FIRST so contact is ALWAYS reactive!
+    safeRun('FloatingDock', () => FloatingDockController.init());
 
-    // 3. Initialize Isometric Illustrations if on Services page
-    IsometricServicesArt.initCardArt('sv-art-brand', 'brand');
-    IsometricServicesArt.initCardArt('sv-art-web', 'web');
-    IsometricServicesArt.initCardArt('sv-art-product', 'product');
+    // 2. Initialize Live Clocks immediately
+    safeRun('LiveClock', () => {
+      BiometricHUD.updateLiveClock('id-live-clock');
+      BiometricHUD.updateLiveClock('[data-live-clock]');
+    });
 
-    // 4. Initialize Text Decryptor
-    TextCipher.init('[data-cipher]');
+    // 3. Initialize Procedural Moon if container present
+    safeRun('ProceduralMoon', () => {
+      const moonContainer = document.querySelector('.nh-moon');
+      if (moonContainer) {
+        new ProceduralMoon(moonContainer);
+      }
+    });
 
-    // 5. Initialize Floating Dock & Contact Popover
-    FloatingDockController.init();
+    // 4. Initialize Biometrics if on About page
+    safeRun('Biometrics', () => {
+      BiometricHUD.initPortrait('id-portrait-canvas');
+      BiometricHUD.initRadar('id-radar-canvas');
+    });
 
-    // 6. Initialize Case Study Modal
-    CaseStudyModalController.init();
+    // 5. Initialize Isometric Illustrations if on Services page
+    safeRun('IsometricArt', () => {
+      IsometricServicesArt.initCardArt('sv-art-brand', 'brand');
+      IsometricServicesArt.initCardArt('sv-art-web', 'web');
+      IsometricServicesArt.initCardArt('sv-art-product', 'product');
+    });
 
-    // 7. Initialize Ask Assistant
-    AskAssistantController.init();
+    // 6. Initialize Text Clean Display
+    safeRun('TextCipher', () => TextCipher.init('[data-cipher]'));
 
-    // 8. Initialize 3D Interactive Card Tilt
-    Interactive3DController.init();
+    // 7. Initialize Case Study Modal
+    safeRun('CaseStudyModal', () => CaseStudyModalController.init());
 
-    // 9. Initialize Scroll Reveal
-    ScrollRevealController.init();
+    // 8. Initialize Ask Assistant
+    safeRun('AskAssistant', () => AskAssistantController.init());
 
-    // 10. Initialize Projects Showcase Expander
-    ProjectsExpanderController.init();
+    // 9. Initialize 3D Interactive Card Tilt
+    safeRun('Interactive3D', () => Interactive3DController.init());
+
+    // 10. Initialize Scroll Reveal
+    safeRun('ScrollReveal', () => ScrollRevealController.init());
+
+    // 11. Initialize Projects Showcase Expander
+    safeRun('ProjectsExpander', () => ProjectsExpanderController.init());
   };
 
   if (document.readyState === 'loading') {

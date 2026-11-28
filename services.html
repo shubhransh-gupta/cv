@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/lunar-theme.css?v=13">
+  <link rel="stylesheet" href="assets/css/lunar-theme.css?v=14">
 </head>
 <body>
 
@@ -41,11 +41,11 @@
   </header>
 
   <!-- ====================================================================
-       SERVICES PAGE: 3-CARD OFFERINGS GRID WITH ISOMETRIC ART & PRICING
+       SERVICES PAGE: 3-CARD OFFERINGS GRID WITH ARCHITECTURAL ICONS & PRICING
        ==================================================================== -->
   <main class="lunar-container sv-layout">
     <div class="sv-header">
-      <h1 class="sv-title" data-cipher="Services">Services</h1>
+      <h1 class="sv-title">Services</h1>
       <p class="sv-desc">
         High-scale mobile architecture, on-device AI acceleration, and production performance engineering for ambitious engineering teams.
       </p>
@@ -57,7 +57,17 @@
       <article class="sv-card">
         <h2 class="sv-card-title">Mobile Systems &amp; Architecture</h2>
         <div class="sv-card-art">
-          <canvas id="sv-art-brand" class="sv-art-canvas"></canvas>
+          <div class="sv-art-icon-wrap">
+            <svg class="sv-art-svg" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Mobile Systems Architecture Icon">
+              <path d="M40 8L70 22L40 36L10 22L40 8Z" stroke="#78beff" stroke-width="2" fill="rgba(120, 190, 255, 0.15)"/>
+              <path d="M10 32L40 46L70 32" stroke="#78beff" stroke-width="2" stroke-linecap="round"/>
+              <path d="M10 42L40 56L70 42" stroke="#78beff" stroke-width="2" stroke-linecap="round"/>
+              <path d="M10 52L40 66L70 52" stroke="#4696ff" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="40" cy="22" r="3.5" fill="#cfeaff"/>
+              <circle cx="28" cy="18" r="2" fill="#78beff"/>
+              <circle cx="52" cy="18" r="2" fill="#78beff"/>
+            </svg>
+          </div>
         </div>
         <p class="sv-card-desc">
           Modular client architecture, strict Swift 6 concurrency, actor isolation, and elimination of data races across large distributed codebases. Clean Architecture, TCA, or VIPER designed for teams scaling past 50M+ DAU.
@@ -80,7 +90,15 @@
       <article class="sv-card">
         <h2 class="sv-card-title">Performance &amp; Memory Profiling</h2>
         <div class="sv-card-art">
-          <canvas id="sv-art-web" class="sv-art-canvas"></canvas>
+          <div class="sv-art-icon-wrap">
+            <svg class="sv-art-svg" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Performance & Memory Profiling Icon">
+              <circle cx="40" cy="40" r="28" stroke="rgba(120, 190, 255, 0.25)" stroke-width="2"/>
+              <path d="M18 48C20 30 30 18 40 18C52 18 62 30 62 48" stroke="#78beff" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="40" y1="40" x2="56" y2="26" stroke="#cfeaff" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="40" cy="40" r="4" fill="#cfeaff"/>
+              <path d="M16 62L26 62L32 54L38 68L44 54L50 68L56 62L64 62" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
         </div>
         <p class="sv-card-desc">
           Deep-dive Instruments Time Profiler, retain cycle eradication, 120Hz ProMotion render optimization, and network payload reduction to sustain 99.98% crash-free sessions under peak traffic loads.
@@ -103,7 +121,19 @@
       <article class="sv-card is-full">
         <h2 class="sv-card-title">On-Device AI &amp; Metal Acceleration</h2>
         <div class="sv-card-art">
-          <canvas id="sv-art-product" class="sv-art-canvas"></canvas>
+          <div class="sv-art-icon-wrap">
+            <svg class="sv-art-svg" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="On-Device AI & Apple Metal Icon">
+              <rect x="18" y="18" width="44" height="44" rx="8" stroke="#78beff" stroke-width="2.2" fill="rgba(31, 148, 255, 0.12)"/>
+              <rect x="28" y="28" width="24" height="24" rx="4" stroke="#cfeaff" stroke-width="1.8" fill="rgba(120, 190, 255, 0.25)"/>
+              <circle cx="34" cy="34" r="2.5" fill="#cfeaff"/>
+              <circle cx="46" cy="34" r="2.5" fill="#cfeaff"/>
+              <circle cx="34" cy="46" r="2.5" fill="#cfeaff"/>
+              <circle cx="46" cy="46" r="2.5" fill="#cfeaff"/>
+              <line x1="34" y1="34" x2="46" y2="46" stroke="#cfeaff" stroke-width="1.2"/>
+              <line x1="46" y1="34" x2="34" y2="46" stroke="#cfeaff" stroke-width="1.2"/>
+              <path d="M26 12V18M40 12V18M54 12V18M26 62V68M40 62V68M54 62V68M12 26H18M12 40H18M12 54H18M62 26H68M62 40H68M62 54H68" stroke="#78beff" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
         </div>
         <p class="sv-card-desc">
           Apple Silicon Metal GPU optimization, Apple MLX Swift integration, CoreML INT4/AWQ quantization, and zero-latency local SLM/LLM inference pipelines that execute entirely on-device without external server round-trips.
@@ -297,7 +327,7 @@
       <a href="recommendations.html" class="sd-item">
         <span class="sd-dot"></span> Endorsements
       </a>
-      <button type="button" class="sd-item contact-trigger" id="sd-contact-btn" aria-expanded="false" aria-controls="sd-contact-drawer">
+      <button type="button" class="sd-item" id="sd-contact-btn" aria-expanded="false" aria-controls="sd-contact-drawer">
         Contact
       </button>
 
@@ -365,6 +395,6 @@
     </div>
   </div>
 
-  <script src="assets/js/lunar-engine.js?v=13"></script>
+  <script src="assets/js/lunar-engine.js?v=14"></script>
 </body>
 </html>

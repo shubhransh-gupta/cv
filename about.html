@@ -19,12 +19,12 @@
   <meta name="application-name" content="Shubhransh Gupta">
   <meta name="apple-mobile-web-app-title" content="Shubhransh Gupta">
 
-  <link rel="icon" href="favicon.svg?v=13" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/images/sg-mark.svg?v=13">
+  <link rel="icon" href="favicon.svg?v=14" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/images/sg-mark.svg?v=14">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/lunar-theme.css?v=13">
+  <link rel="stylesheet" href="assets/css/lunar-theme.css?v=14">
 </head>
 <body>
 
@@ -46,18 +46,22 @@
   <main class="lunar-container id-layout">
     <!-- Classified Identity Card -->
     <div class="id-card" role="region" aria-label="Candidate Dossier Card">
-      <!-- Left Column: Biometric Portrait -->
+      <!-- Left Column: Real Profile Photo with Cybernetic Frame -->
       <div class="id-portrait-col">
         <div class="id-portrait-box">
-          <canvas id="id-portrait-canvas" class="id-portrait-canvas"></canvas>
+          <img src="assets/images/profile.png" alt="Shubhransh Gupta — Senior iOS Engineer &amp; Mobile Architect" class="id-portrait-img">
           <div class="id-portrait-scanline"></div>
+          <div class="id-portrait-corner id-c-tl"></div>
+          <div class="id-portrait-corner id-c-tr"></div>
+          <div class="id-portrait-corner id-c-bl"></div>
+          <div class="id-portrait-corner id-c-br"></div>
         </div>
       </div>
 
       <!-- Center Column: Identity Specifications -->
       <div class="id-meta-col">
         <div class="id-title-kicker">TITLE // ARCHITECT</div>
-        <h1 class="id-name" data-cipher="SHUBHRANSH GUPTA">SHUBHRANSH GUPTA</h1>
+        <h1 class="id-name">SHUBHRANSH GUPTA</h1>
         <div class="id-alias">ALSO KNOWN AS @shubhransh-gupta · Bengaluru, India</div>
 
         <div class="id-table">
@@ -86,16 +90,34 @@
 
       <!-- Right Column: HUD Telemetry & Radar Globe -->
       <div class="id-telemetry-col">
-        <div style="font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em;">TELEMETRY // LIVE</div>
+        <div class="id-telemetry-hdr">
+          <span class="id-telemetry-badge">TELEMETRY // LIVE</span>
+          <span class="id-pulse-online"></span>
+        </div>
         <div class="id-hud-radar">
           <canvas id="id-radar-canvas" class="id-radar-canvas"></canvas>
         </div>
-        <div style="font-size: 11px; color: var(--text-muted);">
-          Based in <strong>Bengaluru, India</strong>
-        </div>
-        <div class="id-clock" id="id-live-clock">--:--:-- (IST)</div>
-        <div style="font-size: 10px; color: var(--lunar-blue);">
-          MATCH: 99.98% CRASH-FREE STABILITY
+        <div class="id-telemetry-meta">
+          <div class="id-t-row">
+            <span class="id-t-k">LOCATION</span>
+            <span class="id-t-v">Bengaluru, India (HQ)</span>
+          </div>
+          <div class="id-t-row">
+            <span class="id-t-k">COORDINATES</span>
+            <span class="id-t-v">12.9716° N, 77.5946° E</span>
+          </div>
+          <div class="id-t-row">
+            <span class="id-t-k">LOCAL TIME</span>
+            <span class="id-t-v id-clock" id="id-live-clock">Loading India Time...</span>
+          </div>
+          <div class="id-t-row">
+            <span class="id-t-k">SYSTEM STATUS</span>
+            <span class="id-t-v" style="color: #4ade80;">ONLINE // NOMINAL</span>
+          </div>
+          <div class="id-t-row">
+            <span class="id-t-k">PRODUCTION SLA</span>
+            <span class="id-t-v" style="color: var(--lunar-ice);">99.98% CRASH-FREE</span>
+          </div>
         </div>
       </div>
     </div>
@@ -104,7 +126,7 @@
     <div class="id-narrative">
       <!-- Section 1 -->
       <section>
-        <div class="id-section-prefix" data-cipher="01 // HOW I GOT HERE">01 // HOW I GOT HERE</div>
+        <div class="id-section-prefix">01 // HOW I GOT HERE</div>
         <div class="id-prose">
           <p>
             My engineering trajectory began with low-level systems programming and operating systems. I've always been captivated by how distributed software executes on bare metal — memory layout, kernel-level bounds checking, and eliminating data races before they reach production.
@@ -117,7 +139,7 @@
 
       <!-- Section 2 -->
       <section>
-        <div class="id-section-prefix" data-cipher="02 // PRODUCTION WORK & SCALE">02 // PRODUCTION WORK &amp; SCALE</div>
+        <div class="id-section-prefix">02 // PRODUCTION WORK &amp; SCALE</div>
         <div class="id-prose">
           <p>
             For <strong>5+ years</strong>, I have engineered client architectures for companies operating at extreme consumer scale — from <strong>Coupang</strong> (global e-commerce) and <strong>Navi</strong> (fintech unicorn) to <strong>MakeMyTrip</strong> (India's largest travel super-app) and <strong>Nuclei</strong> (white-label enterprise banking SDKs).
@@ -169,7 +191,7 @@
 
       <!-- Section 3 -->
       <section>
-        <div class="id-section-prefix" data-cipher="03 // ENGINEERING PHILOSOPHY">03 // ENGINEERING PHILOSOPHY</div>
+        <div class="id-section-prefix">03 // ENGINEERING PHILOSOPHY</div>
         <div class="id-prose">
           <p>
             I care about one thing: <strong>substance over gimmicks</strong>. Today, AI can generate superficial UI mockups in seconds. What matters in high-scale engineering is what survives under load: thread safety, actor isolation, deterministic state management, memory bounds, and automated regression verification.
@@ -240,7 +262,7 @@
       <a href="recommendations.html" class="sd-item">
         <span class="sd-dot"></span> Endorsements
       </a>
-      <button type="button" class="sd-item contact-trigger" id="sd-contact-btn" aria-expanded="false" aria-controls="sd-contact-drawer">
+      <button type="button" class="sd-item" id="sd-contact-btn" aria-expanded="false" aria-controls="sd-contact-drawer">
         Contact
       </button>
 
@@ -308,6 +330,6 @@
     </div>
   </div>
 
-  <script src="assets/js/lunar-engine.js?v=13"></script>
+  <script src="assets/js/lunar-engine.js?v=14"></script>
 </body>
 </html>
