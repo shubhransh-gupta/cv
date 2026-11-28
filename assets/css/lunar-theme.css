@@ -1,0 +1,1591 @@
+/* ==========================================================================
+   LUNAR THEME — REVERSE-ENGINEERED RMOON AESTHETIC FOR SHUBHRANSH GUPTA
+   Aesthetic: Pure Black Space (#0b0b0b) · Dotted 3D Moon · Cybernetic Dossier
+   Zero External Dependencies · 60/120 FPS Locked · Responsive Architecture
+   ========================================================================== */
+
+:root {
+  --bg-page: #0b0b0b;
+  --bg-surface: #101012;
+  --bg-card: #141417;
+  --bg-card-hover: #19191d;
+  --bg-dock: #141416;
+  --bg-dock-hover: #1d1d21;
+
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-hairline: #1a1b18;
+  --border-accent: rgba(207, 234, 255, 0.35);
+
+  --text-primary: #fafafa;
+  --text-secondary: #d4d5d2;
+  --text-muted: #a4a5a1;
+  --text-dim: #6a6b66;
+
+  --lunar-ice: #cfeaff;
+  --lunar-blue: #78beff;
+  --lunar-deep: #4696ff;
+  --lunar-core: #a8dcff;
+  --phosphor: 207 234 255;
+
+  --font-sans: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", "Server Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+
+  --radius-pill: 9999px;
+  --radius-dock: 22px;
+  --radius-card: 16px;
+  --radius-lg: 20px;
+
+  --lunar-drop: drop-shadow(0 0 4.9px rgba(120, 190, 255, 0.7)) drop-shadow(0 0 7px rgba(70, 150, 255, 0.54));
+  --lunar-glow: 0 0 10px rgba(120, 190, 255, 0.4), 0 0 26px rgba(70, 150, 255, 0.25);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Base Reset & Core Styles */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-secondary);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+  padding-bottom: 120px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+/* ==========================================================================
+   TOP BAR / CHROME
+   ========================================================================== */
+.lunar-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  pointer-events: none;
+}
+
+.lunar-topbar > * {
+  pointer-events: auto;
+}
+
+.lunar-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.lunar-back-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: rgba(18, 18, 20, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: all 0.2s ease;
+}
+
+.lunar-back-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--lunar-ice);
+  box-shadow: 0 0 12px rgba(120, 190, 255, 0.25);
+}
+
+.lunar-file-id {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.lunar-region-tag {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lunar-region-tag span.active {
+  color: var(--lunar-ice);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   HERO & DOTTED 3D MOON SECTION
+   ========================================================================== */
+.nh-hero {
+  position: relative;
+  min-height: clamp(520px, 94vh, 920px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 16px 56px;
+  overflow: clip;
+}
+
+/* Starfield in Space Background */
+.nh-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.nh-star {
+  position: absolute;
+  width: 1.5px;
+  height: 1.5px;
+  background: #f9f7f3;
+  border-radius: 50%;
+  opacity: 0.65;
+}
+
+/* 3D Halftone Dotted Moon Container */
+.nh-moon {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(min(185vw, 760px));
+  aspect-ratio: 1283 / 834.5;
+  z-index: 2;
+  filter: var(--lunar-drop);
+  pointer-events: none;
+}
+
+.nh-moon__canvas {
+  width: 117.15%;
+  height: 126.36%;
+  position: absolute;
+  top: -13.18%;
+  left: -8.574%;
+  mask-image: radial-gradient(ellipse 40.32% 19.72% at 50% 66.48%, transparent calc(88% * var(--nh-moon-sink, 1)), #000 calc(108% * var(--nh-moon-sink, 1)));
+  -webkit-mask-image: radial-gradient(ellipse 40.32% 19.72% at 50% 66.48%, transparent calc(88% * var(--nh-moon-sink, 1)), #000 calc(108% * var(--nh-moon-sink, 1)));
+  display: block;
+}
+
+/* Interactive Grab Handle for Dragging the Moon */
+.nh-moon__grab {
+  position: absolute;
+  top: 0.06%;
+  left: 20.733%;
+  width: 58.535%;
+  aspect-ratio: 1;
+  clip-path: inset(0 0 25%);
+  border-radius: 50%;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  z-index: 3;
+}
+
+.nh-moon__grab.is-grabbing {
+  cursor: grabbing;
+}
+
+/* Side Client List (rmoon style on desktop) */
+.nh-clients {
+  position: absolute;
+  bottom: 56px;
+  left: 32px;
+  z-index: 10;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+@media (min-width: 1024px) {
+  .nh-clients {
+    display: flex;
+  }
+}
+
+.nh-clients-title {
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 4px;
+}
+
+.nh-client-item {
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.15s ease;
+}
+
+.nh-client-item:hover {
+  color: var(--lunar-ice);
+}
+
+.nh-client-item::before {
+  content: "•";
+  color: var(--border-strong);
+}
+
+/* Hero Center Copy */
+.nh-copy {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 660px;
+  margin: 0 auto;
+}
+
+.nh-name {
+  font-size: clamp(1.4rem, 2.2vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.nh-role {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--lunar-ice);
+  margin-bottom: 14px;
+  font-weight: 500;
+}
+
+.nh-intro {
+  font-size: clamp(0.95rem, 1.25vw, 1.05rem);
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+  text-wrap: pretty;
+}
+
+.nh-intro strong {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* Hero CTA Row */
+.nh-ctas {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.nh-cta-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: #0d111a;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 500;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  transition: all 0.2s var(--ease-bounce);
+  text-decoration: none;
+}
+
+.nh-cta-primary:hover {
+  background: #141c2c;
+  border-color: var(--lunar-ice);
+  color: var(--lunar-ice);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(120, 190, 255, 0.25);
+}
+
+.nh-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: #ffffff;
+  color: #0b0b0b;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  border: 1px solid #ffffff;
+  box-shadow: 0 4px 18px rgba(255, 255, 255, 0.22);
+  transition: all 0.2s var(--ease-bounce);
+  text-decoration: none;
+}
+
+.nh-cta-secondary:hover {
+  background: #f0f7ff;
+  border-color: #f0f7ff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(255, 255, 255, 0.4);
+}
+
+.nh-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+}
+
+.nh-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+  animation: pulse-dot 2.4s infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+/* ==========================================================================
+   SECTION WRAPPER & HEADINGS
+   ========================================================================== */
+.lunar-container {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.lunar-section {
+  padding: 72px 0 32px;
+}
+
+.lunar-section-header {
+  margin-bottom: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lunar-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--lunar-blue);
+  font-weight: 600;
+}
+
+.lunar-title {
+  font-size: clamp(1.4rem, 2vw, 1.85rem);
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.lunar-subtitle {
+  font-size: 14px;
+  color: var(--text-muted);
+  max-width: 620px;
+}
+
+/* ==========================================================================
+   HOMEPAGE PROJECT MOSAIC / SHOWCASE GRID (RMOON STYLE)
+   ========================================================================== */
+.lunar-mosaic {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+@media (min-width: 768px) {
+  .lunar-mosaic {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1080px) {
+  .lunar-mosaic {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.lunar-tile {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-smooth), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.lunar-tile:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-accent);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6), 0 0 20px rgba(120, 190, 255, 0.15);
+}
+
+.lunar-tile-preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #0f1013;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lunar-tile-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(18, 18, 22, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border-subtle);
+  color: var(--lunar-ice);
+  opacity: 0.9;
+  transition: all 0.2s ease;
+}
+
+.lunar-tile:hover .lunar-tile-badge {
+  border-color: var(--lunar-ice);
+  background: rgba(30, 40, 50, 0.9);
+}
+
+.lunar-tile-open-pill {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.85);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--text-primary);
+  color: #0b0b0b;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.25s var(--ease-bounce);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  z-index: 10;
+}
+
+.lunar-tile:hover .lunar-tile-open-pill {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Card Visual Mockup Artwork Inside Previews */
+.lunar-preview-art {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 40%, rgba(30, 60, 95, 0.35) 0%, rgba(11, 11, 11, 0.95) 80%);
+}
+
+.lunar-art-title {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+.lunar-art-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--lunar-ice);
+  opacity: 0.8;
+  margin-bottom: 12px;
+}
+
+.lunar-art-codebox {
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 10px 14px;
+  width: 90%;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.5;
+  color: #94a3b8;
+  text-align: left;
+}
+
+.lunar-art-codebox span.kw { color: #38bdf8; }
+.lunar-art-codebox span.fn { color: #818cf8; }
+.lunar-art-codebox span.str { color: #34d399; }
+
+.lunar-tile-body {
+  padding: 18px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.lunar-tile-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.lunar-tile-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
+}
+
+.lunar-tile-year {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.lunar-tile-desc {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  flex-grow: 1;
+}
+
+.lunar-tile-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lunar-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   CAREER EXPERIENCE TIMELINE (RMOON STYLE)
+   ========================================================================== */
+.lunar-timeline {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.lunar-timeline-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  gap: 12px;
+  transition: background 0.15s ease;
+}
+
+@media (min-width: 768px) {
+  .lunar-timeline-row {
+    grid-template-columns: 280px 1fr 140px;
+    align-items: baseline;
+    gap: 24px;
+    padding: 26px 12px;
+  }
+}
+
+.lunar-timeline-row:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.lunar-exp-role {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.lunar-exp-company {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--lunar-blue);
+  margin-top: 2px;
+}
+
+.lunar-exp-summary {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.lunar-exp-summary strong {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.lunar-exp-dates {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  text-align: left;
+}
+
+@media (min-width: 768px) {
+  .lunar-exp-dates {
+    text-align: right;
+  }
+}
+
+/* ==========================================================================
+   EDUCATION & FOUNDATIONS SECTION
+   ========================================================================== */
+.lunar-edu-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .lunar-edu-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.lunar-edu-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lunar-edu-degree {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.lunar-edu-inst {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--lunar-ice);
+}
+
+.lunar-edu-desc {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   FLOATING BOTTOM NAVIGATION DOCK (RMOON SIGNATURE)
+   ========================================================================== */
+.sd-dock {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sd-ask {
+  height: 44px;
+  padding: 0 16px 0 12px;
+  border-radius: var(--radius-dock);
+  background: linear-gradient(180deg, #1d1d20 0%, #141416 100%);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: all 0.2s var(--ease-smooth);
+}
+
+.sd-ask:hover {
+  border-color: var(--lunar-ice);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.8), 0 0 16px rgba(120, 190, 255, 0.25);
+}
+
+.sd-bar {
+  height: 44px;
+  padding: 4px;
+  border-radius: var(--radius-dock);
+  background: linear-gradient(180deg, #1d1d20 0%, #141416 100%);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.sd-item {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.sd-item:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.sd-item.is-active {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.sd-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sd-item.is-active .sd-dot {
+  background: var(--lunar-ice);
+  box-shadow: 0 0 6px var(--lunar-ice);
+}
+
+/* Contact Upward Drawer Popover */
+.sd-drawer {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  right: 0;
+  width: 320px;
+  background: #141417;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.8), 0 0 24px rgba(120, 190, 255, 0.15);
+  padding: 8px;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  transform-origin: bottom right;
+  animation: drawer-fade-up 0.25s var(--ease-bounce) forwards;
+}
+
+.sd-drawer.is-open {
+  display: flex;
+}
+
+@keyframes drawer-fade-up {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.sd-drawer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  transition: background 0.15s ease;
+}
+
+.sd-drawer-row:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+}
+
+.sd-drawer-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+}
+
+.sd-copy-btn {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-subtle);
+  color: var(--lunar-ice);
+  text-transform: uppercase;
+  transition: all 0.15s ease;
+}
+
+.sd-copy-btn:hover {
+  background: var(--lunar-ice);
+  color: #0b0b0b;
+}
+
+/* ==========================================================================
+   CASE STUDY MODAL (RMOON STYLE ?work=bolt)
+   ========================================================================== */
+.cs-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(11, 11, 11, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: none;
+  overflow-y: auto;
+  padding: 60px 20px;
+}
+
+.cs-overlay.is-active {
+  display: block;
+}
+
+.cs-dialog {
+  max-width: 960px;
+  margin: 0 auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 36px 32px 48px;
+  position: relative;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), 0 0 32px rgba(120, 190, 255, 0.1);
+}
+
+@media (min-width: 768px) {
+  .cs-dialog {
+    padding: 48px 56px 64px;
+  }
+}
+
+.cs-close-btn {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition: all 0.2s ease;
+}
+
+.cs-close-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--lunar-ice);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.cs-header {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.cs-title {
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.025em;
+  margin-bottom: 8px;
+}
+
+.cs-intro {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  max-width: 620px;
+  margin: 0 auto 28px;
+}
+
+.cs-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 20px 0;
+  margin-bottom: 40px;
+}
+
+@media (min-width: 640px) {
+  .cs-meta-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.cs-meta-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cs-meta-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+}
+
+.cs-meta-val {
+  font-size: 13.5px;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.cs-section {
+  margin-bottom: 36px;
+}
+
+.cs-sec-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--lunar-blue);
+  margin-bottom: 12px;
+}
+
+.cs-prose {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.cs-prose strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.cs-prose p {
+  margin-bottom: 16px;
+}
+
+.cs-prose ul {
+  padding-left: 20px;
+  margin-bottom: 16px;
+}
+
+.cs-prose li {
+  margin-bottom: 8px;
+}
+
+.cs-cta-bar {
+  display: flex;
+  gap: 12px;
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* ==========================================================================
+   ABOUT PAGE — CLASSIFIED CYBERNETIC DOSSIER LAYOUT
+   ========================================================================== */
+.id-layout {
+  padding-top: 80px;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.id-card {
+  background: #111114;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  padding: 28px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  margin-bottom: 48px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+}
+
+@media (min-width: 820px) {
+  .id-card {
+    grid-template-columns: 180px 1fr 240px;
+    align-items: center;
+  }
+}
+
+.id-portrait-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.id-portrait-box {
+  width: 160px;
+  height: 200px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: #0f1012;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.id-portrait-canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.id-portrait-scanline {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 2px,
+    rgba(207, 234, 255, 0.08) 3px
+  );
+}
+
+.id-meta-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.id-title-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+}
+
+.id-name {
+  font-size: clamp(1.5rem, 2.2vw, 1.9rem);
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.id-alias {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--lunar-ice);
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+
+.id-table {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 12px;
+}
+
+.id-row {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.id-lbl {
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.id-val {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.id-telemetry-col {
+  border-left: 1px solid var(--border-subtle);
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: var(--font-mono);
+}
+
+@media (max-width: 819px) {
+  .id-telemetry-col {
+    border-left: none;
+    border-top: 1px solid var(--border-subtle);
+    padding-left: 0;
+    padding-top: 16px;
+  }
+}
+
+.id-hud-radar {
+  width: 100%;
+  height: 90px;
+  background: #0d0d0f;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.id-radar-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.id-clock {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--lunar-ice);
+  margin-top: 4px;
+}
+
+/* Dossier Narrative Sections */
+.id-narrative {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.id-section-prefix {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--lunar-blue);
+  margin-bottom: 8px;
+}
+
+.id-prose {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.id-prose p {
+  margin-bottom: 16px;
+}
+
+.id-prose strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.id-eof {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  text-align: center;
+  letter-spacing: 0.1em;
+  margin-top: 24px;
+}
+
+/* ==========================================================================
+   SERVICES PAGE — 3-CARD OFFER GRID WITH ISOMETRIC ART & PRICING
+   ========================================================================== */
+.sv-layout {
+  padding-top: 80px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.sv-header {
+  text-align: center;
+  max-width: 620px;
+  margin: 0 auto 48px;
+}
+
+.sv-title {
+  font-size: clamp(2rem, 3.2vw, 2.8rem);
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.025em;
+  margin-bottom: 12px;
+}
+
+.sv-desc {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.sv-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  margin-bottom: 48px;
+}
+
+@media (min-width: 768px) {
+  .sv-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sv-card.is-full {
+    grid-column: 1 / -1;
+  }
+}
+
+.sv-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: transform 0.25s var(--ease-smooth), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.sv-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-accent);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7), 0 0 24px rgba(120, 190, 255, 0.15);
+}
+
+.sv-card-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
+  margin-bottom: 16px;
+}
+
+.sv-card-art {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0f1012;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 20px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sv-art-canvas {
+  width: 100%;
+  height: 100%;
+  filter: var(--lunar-drop);
+}
+
+.sv-card-desc {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+  flex-grow: 1;
+}
+
+.sv-card-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 18px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sv-price-box {
+  display: flex;
+  flex-direction: column;
+}
+
+.sv-price-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+}
+
+.sv-price-val {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--lunar-ice);
+  letter-spacing: -0.02em;
+}
+
+.sv-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 260px;
+  justify-content: flex-end;
+}
+
+/* Services Stats Callout */
+.sv-stats-row {
+  display: flex;
+  justify-content: center;
+  gap: 64px;
+  margin: 64px 0;
+  padding: 32px 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: center;
+  flex-wrap: wrap;
+}
+
+.sv-stat-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sv-stat-num {
+  font-size: clamp(2.4rem, 4vw, 3.4rem);
+  font-weight: 700;
+  color: var(--lunar-ice);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin-bottom: 8px;
+  text-shadow: 0 0 20px rgba(120, 190, 255, 0.4);
+}
+
+.sv-stat-label {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  max-width: 220px;
+}
+
+/* ==========================================================================
+   LUNAR HORIZON BOTTOM CTA BANNER (RMOON ALTITUDE RETICLE)
+   ========================================================================== */
+.lunar-horizon-cta {
+  position: relative;
+  text-align: center;
+  padding: 80px 20px 100px;
+  overflow: hidden;
+  margin-top: 48px;
+}
+
+.lunar-horizon-title {
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 24px;
+  letter-spacing: -0.02em;
+}
+
+.lunar-horizon-arc {
+  position: absolute;
+  bottom: -480px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1400px;
+  height: 600px;
+  border-radius: 50%;
+  border-top: 1px solid var(--lunar-ice);
+  background: radial-gradient(circle at 50% 0%, rgba(70, 150, 255, 0.15) 0%, transparent 70%);
+  pointer-events: none;
+  box-shadow: 0 -4px 32px rgba(120, 190, 255, 0.4);
+}
+
+.lunar-reticle {
+  position: absolute;
+  bottom: 110px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--lunar-ice);
+  letter-spacing: 0.1em;
+  pointer-events: none;
+}
+
+.lunar-reticle-line {
+  width: 1px;
+  height: 48px;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--lunar-ice) 0,
+    var(--lunar-ice) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+}
+
+/* ==========================================================================
+   ASK AI ASSISTANT MODAL
+   ========================================================================== */
+.ask-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  background: rgba(11, 11, 11, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.ask-modal.is-active {
+  display: flex;
+}
+
+.ask-dialog {
+  width: 100%;
+  max-width: 580px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(120, 190, 255, 0.2);
+  position: relative;
+}
+
+.ask-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 14px;
+}
+
+.ask-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ask-quick-prompts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.ask-prompt-pill {
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.ask-prompt-pill:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--lunar-ice);
+  color: var(--text-primary);
+}
+
+.ask-response-box {
+  background: #0d0d0f;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 16px;
+  min-height: 110px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}

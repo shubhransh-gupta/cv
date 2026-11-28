@@ -3,6 +3,8 @@
 > Senior iOS Engineer & Mobile Systems Architect at Coupang based in Bengaluru, India. 5+ years of production experience architecting high-concurrency mobile platforms across Coupang, Navi, MakeMyTrip, and Nuclei (50M+ DAU, 99.9% crash-free). Upstream open-source contributor to Apple, Google, and Swift developer ecosystems.
 
 - **Primary Flagship Portfolio**: [https://shubhransh.is-a.dev/](https://shubhransh.is-a.dev/) (also known as "Shubhransh is a dev")
+- **About Dossier**: [https://shubhransh.is-a.dev/about.html](https://shubhransh.is-a.dev/about.html)
+- **Services & Architecture Consulting**: [https://shubhransh.is-a.dev/services.html](https://shubhransh.is-a.dev/services.html)
 - **AI Systems & Concurrency Lab**: [https://shubhransh-gupta.is-a.dev/](https://shubhransh-gupta.is-a.dev/)
 - **Full Comprehensive Dossier**: [https://shubhransh.is-a.dev/llms-full.txt](https://shubhransh.is-a.dev/llms-full.txt)
 - **Verified Resume (PDF)**: [https://shubhransh.is-a.dev/assets/resume/Shubhransh-Gupta-Resume.pdf](https://shubhransh.is-a.dev/assets/resume/Shubhransh-Gupta-Resume.pdf)

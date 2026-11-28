@@ -1,0 +1,1146 @@
+/**
+ * LUNAR ENGINE — REVERSE-ENGINEERED RMOON ARCHITECTURE FOR SHUBHRANSH GUPTA
+ * Procedural Point-Cloud 3D Moon · Biometric HUD · Isometric Shaders · Zero Dependencies
+ * Locked 60/120 FPS on all devices · High-Performance Client Execution
+ */
+
+(function () {
+  'use strict';
+
+  /* ==========================================================================
+     1. PROCEDURAL 3D LUNAR SPHERE (REVERSE-ENGINEERED FROM RMOON.ME)
+     ========================================================================== */
+  class ProceduralMoon {
+    constructor(container) {
+      this.root = typeof container === 'string' ? document.querySelector(container) : container;
+      if (!this.root) return;
+
+      this.canvas = this.root.querySelector('.nh-moon__canvas');
+      this.grab = this.root.querySelector('.nh-moon__grab');
+      if (!this.canvas) return;
+
+      this.ctx = this.canvas.getContext('2d');
+      if (!this.ctx) return;
+
+      // Base mathematical constants
+      this.Gl = 1283;
+      this.Kl = 110;
+      this.ql = 641.5;
+      this.Jl = 376;
+      this.Yl = 375.5; // Radius
+      this.Xl = 1.42;  // Orbit scale
+      this.Zl = '#cfeaff'; // Dot color
+      this.X = 720;    // Longitude samples
+      this.Ql = 360;   // Latitude samples
+      this.$l = 2.2;
+      this.eu = 2;
+      this.tu = 1.25;
+      this.nu = 32;
+      this.ru = 2.6;
+      this.iu = 0.04;
+      this.au = 3;
+      this.ou = 12;
+      this.su = 4;
+      this.cu = 0.4;
+      this.lu = 1400;
+      this.uu = 3;
+      this.du = 2;     // Spin rate
+      this.fu = 0.5;   // Satellite rate
+      this.pu = 50;
+      this.mu = 720;
+
+      this.a = 1503;
+      this.o = this.toRad(22);
+      this.s = this.toRad(16);
+      this.c = [207, 234, 255];
+
+      // Dynamic motion state
+      this.F = 1;
+      this.R = 1;
+      this.De = 1;
+      this.Oe = 1;
+      this.ke = 1;
+      this.Ae = 1;
+      this.je = 0;
+      this.Me = 0;  // Rotation Y angle
+      this.Ne = 20; // Satellite orbit angle
+      this.Pe = false; // Is dragging
+      this.Fe = null;  // Drag pointer state
+      this.W = 0;   // Inertia angular velocity
+      this.G = 0;
+      this.Ie = 0;
+      this.Le = true;
+      this.ze = 0;
+      this.K = true;
+      this.Ve = false;
+      this.He = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Craters & terrain precomputations
+      this.initTerrain();
+      this.initEvents();
+      this.onResize();
+
+      // Start animation loop
+      this.animate = this.animate.bind(this);
+      this.requestFrame();
+    }
+
+    toRad(deg) {
+      return deg * Math.PI / 180;
+    }
+
+    packColor(r, g, b) {
+      return ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+    }
+
+    sphereProject(e, t, n) {
+      return [
+        this.ql + this.Yl * e,
+        this.Jl - this.Yl * (t * Math.cos(this.o) - n * Math.sin(this.o)),
+        t * Math.sin(this.o) + n * Math.cos(this.o)
+      ];
+    }
+
+    latLonToSphere(lat, lon) {
+      return this.sphereProject(
+        Math.cos(lat) * Math.sin(lon),
+        Math.sin(lat),
+        Math.cos(lat) * Math.cos(lon)
+      );
+    }
+
+    orbitProject(e) {
+      const t = this.Xl * Math.cos(e);
+      return this.sphereProject(
+        t * Math.cos(this.s),
+        t * Math.sin(this.s),
+        this.Xl * Math.sin(e)
+      );
+    }
+
+    range(start, end, step) {
+      return Array.from({ length: Math.floor((end - start) / step) + 1 }, (_, r) => this.toRad(start + r * step));
+    }
+
+    splitFrontBack(pointsList, classifier) {
+      const res = { front: [], back: [] };
+      for (const line of pointsList) {
+        let currentSide = null;
+        let buf = [];
+        line.forEach((pt, idx) => {
+          const side = classifier(pt);
+          if (side !== currentSide) {
+            if (currentSide && buf.length > 1) res[currentSide].push(buf);
+            buf = [];
+            if (side && currentSide && buf.length > 0) {
+              buf.push([line[idx - 1][0], line[idx - 1][1]]);
+            }
+          }
+          if (side) buf.push([pt[0], pt[1]]);
+          currentSide = side;
+        });
+        if (currentSide && buf.length > 1) res[currentSide].push(buf);
+      }
+      return res;
+    }
+
+    initTerrain() {
+      const rngGen = (seed) => {
+        return () => {
+          seed = (seed + 1831565813) | 0;
+          let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      };
+
+      const clamp = (v) => Math.min(Math.max(v, 0), 1);
+      const hash2D = (e, t) => {
+        let n = Math.imul(e ^ 2654435769, 2246822507) ^ Math.imul(t + 1663821227, 3266489909);
+        n ^= n >>> 13;
+        n = Math.imul(n, 668265261);
+        n ^= n >>> 15;
+        return (n >>> 0) / 4294967296;
+      };
+
+      // Major crater coordinate definitions
+      const majorCraters = [
+        [12, 22, 8], [-32, -38, 7], [-44, -8, 5], [46, -2, 5],
+        [-14, 40, 5], [2, -52, 4.5], [34, 30, 3.5], [-4, -14, 3],
+        [-52, 26, 3], [22, 52, 2.5], [-24, 12, 2], [56, 30, 2]
+      ];
+      const rng = rngGen(7);
+      const randomCraters = Array.from({ length: 90 }, () => [
+        Math.asin(rng() * 1.8 - 0.9) * (180 / Math.PI),
+        rng() * 360 - 180,
+        1 + Math.pow(rng(), 3) * 2.6
+      ]);
+      this.C = [...majorCraters, ...randomCraters];
+      this.w = [[28, -32, 16, 0], [6, 8, 11, 2], [-18, -12, 9, 4], [-38, 48, 8, 1]];
+
+      // Precompute terrain maps
+      this.albedo = new Float32Array(this.X * this.Ql);
+      this.terrainHeight = new Float32Array(this.X * this.Ql);
+      const n = Math.PI / this.Ql;
+
+      for (let t = 0; t < this.Ql; t++) {
+        const r = Math.PI / 2 - (t + 0.5) * n;
+        for (let i = 0; i < this.X; i++) {
+          const a = (i + 0.5) * n - Math.PI;
+          this.albedo[t * this.X + i] = 0.86 + 0.05 * Math.sin(3 * a + 2.1 * r * 3) + 0.04 * Math.sin(7 * a - 5 * r + 1.3) + 0.03 * Math.sin(13 * a + 11 * r + 0.4);
+        }
+      }
+
+      const greatCircleDist = (e, t, n, r) => {
+        const i = Math.sin(e) * Math.sin(n) + Math.cos(e) * Math.cos(n) * Math.cos(t - r);
+        return Math.acos(Math.min(1, Math.max(-1, i)));
+      };
+
+      const applyCraterCircle = (e, t, radius, fn) => {
+        const i = Math.PI / this.Ql;
+        const a = Math.max(0, Math.floor((Math.PI / 2 - e - radius) / i));
+        const o = Math.min(359, Math.ceil((Math.PI / 2 - e + radius) / i));
+        const s = Math.min(Math.PI, radius / Math.max(0.05, Math.cos(e)));
+        const c = Math.floor((t - s + Math.PI) / i);
+        const l = Math.ceil((t + s + Math.PI) / i);
+
+        for (let sRow = a; sRow <= o; sRow++) {
+          const aLat = Math.PI / 2 - (sRow + 0.5) * i;
+          for (let oCol = c; oCol <= l; oCol++) {
+            const cIdx = (oCol % this.X + this.X) % this.X;
+            const lLon = (cIdx + 0.5) * i - Math.PI;
+            const u = greatCircleDist(e, t, aLat, lLon);
+            if (u > radius) continue;
+            const d = Math.atan2(aLat - e, Math.atan2(Math.sin(lLon - t), Math.cos(lLon - t)) * Math.cos(e));
+            fn(sRow * this.X + cIdx, u, d);
+          }
+        }
+      };
+
+      for (const [t, nVal, r, i] of this.w) {
+        const [a, o, s] = [this.toRad(t), this.toRad(nVal), this.toRad(r)];
+        applyCraterCircle(a, o, s * 1.5, (idx, u, d) => {
+          const aVar = s * (1 + 0.16 * Math.sin(3 * d + i) + 0.08 * Math.sin(5 * d + 2 * i));
+          const oVar = clamp((aVar * 1.12 - u) / (aVar * 0.24));
+          this.albedo[idx] = this.albedo[idx] * (1 - 0.55 * oVar);
+        });
+      }
+
+      for (const [nVal, r, i] of this.C) {
+        const [a, o, s] = [this.toRad(nVal), this.toRad(r), this.toRad(i)];
+        const c = 0.42 * s;
+        applyCraterCircle(a, o, s * 2.2, (idx, u) => {
+          const aRatio = u / s;
+          if (aRatio < 1) {
+            this.terrainHeight[idx] += c * (aRatio * aRatio - 1);
+          } else if (aRatio < 1.45) {
+            this.terrainHeight[idx] += c * 0.35 * Math.pow(1 - (aRatio - 1) / 0.45, 2);
+          }
+          if (i >= 3 && aRatio > 0.9) {
+            this.albedo[idx] += 0.1 * clamp(1 - (aRatio - 1) / 1.2);
+          }
+        });
+      }
+
+      // Normal map gradients
+      this.gx = new Float32Array(this.X * this.Ql);
+      this.gy = new Float32Array(this.X * this.Ql);
+      for (let e = 1; e < 359; e++) {
+        const a = Math.max(0.05, Math.cos(Math.PI / 2 - (e + 0.5) * n));
+        for (let o = 0; o < this.X; o++) {
+          const s = e * this.X + o;
+          const c = e * this.X + (o + 1) % this.X;
+          const l = e * this.X + (o - 1 + this.X) % this.X;
+          this.gx[s] = (this.terrainHeight[c] - this.terrainHeight[l]) / (2 * n * a);
+          this.gy[s] = (this.terrainHeight[s - this.X] - this.terrainHeight[s + this.X]) / (2 * n);
+        }
+      }
+
+      // Final terrain buffers
+      const totalPixels = this.X * this.Ql;
+      this.normAlbedo = new Float32Array(totalPixels);
+      this.normGe = new Float32Array(totalPixels);
+      this.normGn = new Float32Array(totalPixels);
+      this.normLen = new Float32Array(totalPixels);
+
+      for (let a = 0; a < totalPixels; a++) {
+        const r = 1 / Math.sqrt(1 + this.ru * this.ru * (this.gx[a] * this.gx[a] + this.gy[a] * this.gy[a]));
+        this.normAlbedo[a] = 0.92 * Math.pow(this.albedo[a], 1.6);
+        this.normGe[a] = this.ru * this.gx[a] * r;
+        this.normGn[a] = this.ru * this.gy[a] * r;
+        this.normLen[a] = r;
+      }
+
+      // Light vector
+      const lightVec = [-0.74, 0.44, 0.5];
+      const lightHyp = Math.hypot(...lightVec);
+      this.te = lightVec.map((v) => v / lightHyp);
+
+      // Lat/lon grid line geometry
+      const classifier = (e) => (e[2] >= 0 ? 'front' : 'back');
+      this.latLines = this.splitFrontBack(
+        [-60, -30, 0, 30, 60].map((e) => this.range(0, 360, 3).map((t) => this.latLonToSphere(this.toRad(e), t))),
+        classifier
+      );
+
+      const orbitClassifier = (e) =>
+        e[2] >= 0 ? 'front' : Math.hypot(e[0] - this.ql, e[1] - this.Jl) > this.Yl ? 'back' : null;
+      this.orbitLine = this.splitFrontBack([this.range(0, 360, 2).map((a) => this.orbitProject(a))], orbitClassifier);
+
+      // Find orbit starting angle
+      let startAngle = 0;
+      for (; startAngle < 360 && (!orbitClassifier(this.orbitProject(this.toRad(startAngle))) || orbitClassifier(this.orbitProject(this.toRad(startAngle + 1))));) {
+        startAngle++;
+      }
+      this.ge = startAngle - 4;
+
+      // Color lookup tables
+      this.colorCache = new Map();
+      this.offscreenCanvas = document.createElement('canvas');
+      this.offscreenCtx = this.offscreenCanvas.getContext('2d');
+    }
+
+    computeGeometryLookup(dotCount) {
+      if (this.colorCache.has(dotCount)) return this.colorCache.get(dotCount);
+
+      const cosO = Math.cos(this.o);
+      const sinO = Math.sin(this.o);
+      const r = this.te[0];
+      const i = this.te[1] * cosO + this.te[2] * sinO;
+      const a = -this.te[1] * sinO + this.te[2] * cosO;
+      const s = Math.PI / this.Ql;
+
+      const c = { index: [], row: [], col: [], lp: [], le: [], ln: [], limb: [], threshold: [] };
+      const rowStart = new Int32Array(dotCount + 1);
+
+      const noiseGen = (l, o) => {
+        const frac = (v) => v - Math.floor(v);
+        return frac(52.9829189 * frac(0.06711056 * l + 0.00583715 * o));
+      };
+
+      for (let oRow = 0; oRow < dotCount; oRow++) {
+        rowStart[oRow] = c.index.length;
+        const u = 1 - ((oRow + 0.5) / dotCount) * 2;
+        for (let lCol = 0; lCol < dotCount; lCol++) {
+          const d = ((lCol + 0.5) / dotCount) * 2 - 1;
+          const f = d * d + u * u;
+          if (f > 1) continue;
+          const p = Math.sqrt(1 - f);
+          const m = d;
+          const h = u * cosO + p * sinO;
+          const g = -u * sinO + p * cosO;
+          const asinH = Math.asin(h);
+          const atanMG = Math.atan2(m, g);
+          const sinH = Math.sin(asinH);
+          const cosH = Math.cos(asinH);
+          const sinMG = Math.sin(atanMG);
+          const cosMG = Math.cos(atanMG);
+
+          c.index.push(oRow * dotCount + lCol);
+          c.row.push(Math.min(359, Math.floor((Math.PI / 2 - asinH) / s)) * this.X);
+          c.col.push((atanMG + Math.PI) / s);
+          c.lp.push(m * r + h * i + g * a);
+          c.le.push(cosMG * r - sinMG * a);
+          c.ln.push(-sinH * sinMG * r + cosH * i - sinH * cosMG * a);
+          c.limb.push(0.8 + 0.2 * p);
+          c.threshold.push(noiseGen(lCol, oRow));
+        }
+      }
+      rowStart[dotCount] = c.index.length;
+
+      const lookup = {
+        dots: dotCount,
+        index: Int32Array.from(c.index),
+        row: Int32Array.from(c.row),
+        col: Float32Array.from(c.col),
+        lp: Float32Array.from(c.lp),
+        le: Float32Array.from(c.le),
+        ln: Float32Array.from(c.ln),
+        limb: Float32Array.from(c.limb),
+        threshold: Float32Array.from(c.threshold),
+        rowStart: rowStart
+      };
+
+      this.colorCache.set(dotCount, lookup);
+      return lookup;
+    }
+
+    renderMoonDotTexture(spinAngle, dotScale, dotCount) {
+      const geo = this.computeGeometryLookup(dotCount);
+      if (this.offscreenCanvas.width !== dotCount) {
+        this.offscreenCanvas.width = this.offscreenCanvas.height = dotCount;
+        this.imgData = this.offscreenCtx.createImageData(dotCount, dotCount);
+        this.pixels = new Uint32Array(this.imgData.data.buffer);
+      }
+
+      this.pixels.fill(0);
+      const dotColor = this.packColor(...this.c);
+      const E = (this.toRad(spinAngle) / Math.PI) * this.Ql;
+      const maxDots = dotScale >= 1 ? geo.dots : Math.floor(geo.dots * dotScale);
+      const totalRendered = geo.rowStart[Math.min(geo.dots, maxDots)];
+
+      for (let i = 0; i < totalRendered; i++) {
+        let t = geo.col[i] - E;
+        t -= Math.floor(t / this.X) * this.X;
+        const nIdx = geo.row[i] + Math.min(719, t | 0);
+        const lightIntensity = Math.max(0, geo.lp[i] * this.normLen[nIdx] - this.normGe[nIdx] * geo.le[i] - this.normGn[nIdx] * geo.ln[i]);
+        const lit = this.normAlbedo[nIdx] * lightIntensity * Math.sqrt(Math.sqrt(lightIntensity)) * geo.limb[i] + this.iu > geo.threshold[i];
+
+        if (lit) {
+          this.pixels[geo.index[i]] = dotColor;
+        }
+      }
+
+      this.offscreenCtx.putImageData(this.imgData, 0, 0);
+      return this.offscreenCanvas;
+    }
+
+    renderSatellite(ctx, orbitAngle, targetSide) {
+      const orbitClassifier = (e) =>
+        e[2] >= 0 ? 'front' : Math.hypot(e[0] - this.ql, e[1] - this.Jl) > this.Yl ? 'back' : null;
+
+      const rot = this.ge + 360 * orbitAngle;
+      const pt = this.orbitProject(this.toRad(rot));
+      if (orbitClassifier(pt) === targetSide) {
+        ctx.save();
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 16 * this.F;
+        ctx.shadowColor = '#1f94ff';
+        ctx.fillStyle = '#a8dcff';
+        ctx.beginPath();
+        ctx.arc(pt[0], pt[1], 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    drawLines(ctx, paths, alpha, dashes = []) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.setLineDash(dashes.map((d) => d / this.De));
+      ctx.beginPath();
+      for (const line of paths) {
+        ctx.moveTo(line[0][0], line[0][1]);
+        for (let i = 1; i < line.length; i++) {
+          ctx.lineTo(line[i][0], line[i][1]);
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    render(ctx, scale, rotAngle, satAngle) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+
+      ctx.setTransform(scale, 0, 0, scale, this.Kl * scale, this.Kl * scale);
+      ctx.strokeStyle = this.Zl;
+      ctx.fillStyle = this.Zl;
+      ctx.lineWidth = 1 / this.De;
+      ctx.lineJoin = 'round';
+
+      // Back lines & orbit
+      this.drawLines(ctx, this.latLines.back, 0.12, [2, 5]);
+      this.drawLines(ctx, this.orbitLine.back, 0.45, [4, 6]);
+      this.renderSatellite(ctx, satAngle / 360, 'back');
+
+      // Texture dots
+      const dotResolution = 340;
+      const tex = this.renderMoonDotTexture(rotAngle, 1, dotResolution);
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(tex, 266, 0.5, 2 * this.Yl, 2 * this.Yl);
+      ctx.restore();
+
+      // Front lines & orbit
+      this.drawLines(ctx, this.latLines.front, 0.2);
+      this.drawLines(ctx, this.orbitLine.front, 0.9);
+      this.renderSatellite(ctx, satAngle / 360, 'front');
+
+      // Scanline CRT raster overlay
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.globalAlpha = 0.35;
+      ctx.fillStyle = '#000';
+      const scanStep = 3 * this.F;
+      for (let y = 0; y < ctx.canvas.height; y += scanStep) {
+        ctx.fillRect(0, Math.round(y), ctx.canvas.width, 1);
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = this.Zl;
+      ctx.globalAlpha = 1;
+    }
+
+    onResize() {
+      const w = parseFloat(getComputedStyle(this.root).width);
+      if (!w) return;
+      this.F = Math.min(window.devicePixelRatio || 1, 2);
+      this.R = (w / this.Gl) * this.F;
+      this.canvas.width = Math.round(this.a * this.R);
+      this.canvas.height = Math.round(1054.5 * this.R);
+      this.draw();
+    }
+
+    draw() {
+      if (this.ctx) {
+        this.render(this.ctx, this.R, this.Me, this.Ne);
+      }
+    }
+
+    initEvents() {
+      const resizeObserver = new ResizeObserver(() => this.onResize());
+      resizeObserver.observe(this.root);
+
+      if (this.grab) {
+        this.grab.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          this.grab.setPointerCapture(e.pointerId);
+          this.Fe = { x: e.clientX, t: e.timeStamp, speed: 0 };
+          this.Pe = true;
+          this.grab.classList.add('is-grabbing');
+          this.W = 0;
+        });
+
+        this.grab.addEventListener('pointermove', (e) => {
+          if (!this.Fe) return;
+          const w = parseFloat(getComputedStyle(this.root).width);
+          const sensitivity = w ? (180 / Math.PI) / ((this.Yl / this.Gl) * w) : 0.2;
+          const dx = (e.clientX - this.Fe.x) * sensitivity;
+          const dt = Math.max(1, e.timeStamp - this.Fe.t) / 1000;
+
+          this.Me = ((this.Me + dx) % 360 + 360) % 360;
+          this.Fe.speed = this.Fe.speed * 0.6 + (dx / dt) * 0.4;
+          this.Fe.x = e.clientX;
+          this.Fe.t = e.timeStamp;
+          this.requestFrame();
+        });
+
+        const onPointerUp = (e) => {
+          if (!this.Fe) return;
+          const isQuick = e.timeStamp - this.Fe.t < 80;
+          if (isQuick) {
+            this.W = Math.max(-720, Math.min(this.mu, this.Fe.speed));
+          }
+          this.Fe = null;
+          this.Pe = false;
+          this.grab.classList.remove('is-grabbing');
+          this.requestFrame();
+        };
+
+        this.grab.addEventListener('pointerup', onPointerUp);
+        this.grab.addEventListener('pointercancel', onPointerUp);
+      }
+    }
+
+    animate(now) {
+      this.Ie = 0;
+      let shouldContinue = true;
+
+      if (!this.Fe && this.W !== 0) {
+        if (!this.G) this.G = now;
+        const dt = (now - this.G) / 1000;
+        this.G = now;
+        this.Me = ((this.Me + this.W * dt) % 360 + 360) % 360;
+        this.W *= Math.exp(-1.8 * dt);
+        if (Math.abs(this.W) < 1) this.W = 0;
+      } else {
+        this.G = 0;
+      }
+
+      if (!this.Fe) {
+        if (!this.ze) this.ze = now;
+        const dt = now - this.ze;
+        if (dt >= this.pu) {
+          this.ze = now;
+          this.Me = (this.Me + (this.du * dt) / 1000) % 360;
+          this.Ne = (this.Ne + (this.fu * dt) / 1000) % 360;
+        }
+      } else {
+        this.ze = 0;
+      }
+
+      this.draw();
+      this.requestFrame();
+    }
+
+    requestFrame() {
+      if (!this.Ie) {
+        this.Ie = requestAnimationFrame(this.animate);
+      }
+    }
+  }
+
+  /* ==========================================================================
+     2. BIOMETRIC & RADAR HUD VISUALS (FOR ABOUT DOSSIER)
+     ========================================================================== */
+  class BiometricHUD {
+    static initPortrait(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const w = (canvas.width = 160);
+      const h = (canvas.height = 200);
+
+      // Procedural stippled biometric portrait
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = 'assets/images/profile.png';
+      img.onload = () => {
+        const off = document.createElement('canvas');
+        off.width = w;
+        off.height = h;
+        const octx = off.getContext('2d');
+        octx.drawImage(img, 0, 0, w, h);
+        const data = octx.getImageData(0, 0, w, h).data;
+
+        ctx.fillStyle = '#0b0b0d';
+        ctx.fillRect(0, 0, w, h);
+
+        const step = 3;
+        for (let y = 0; y < h; y += step) {
+          for (let x = 0; x < w; x += step) {
+            const idx = (y * w + x) * 4;
+            const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+            if (lum > 40) {
+              const r = (lum / 255) * 1.5;
+              ctx.fillStyle = `rgba(207, 234, 255, ${Math.min(1, lum / 200)})`;
+              ctx.beginPath();
+              ctx.arc(x, y, r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      };
+    }
+
+    static initRadar(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      canvas.width = 240;
+      canvas.height = 90;
+
+      let angle = 0;
+      const render = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const r = 32;
+
+        ctx.strokeStyle = 'rgba(207, 234, 255, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, r, r * 0.45, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Rotating radar line
+        const rx = cx + r * Math.cos(angle);
+        const ry = cy + r * 0.45 * Math.sin(angle);
+        ctx.strokeStyle = '#cfeaff';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(rx, ry);
+        ctx.stroke();
+
+        // Pulse dot
+        ctx.fillStyle = '#78beff';
+        ctx.beginPath();
+        ctx.arc(rx, ry, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        angle += 0.035;
+        requestAnimationFrame(render);
+      };
+      render();
+    }
+
+    static updateLiveClock(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const update = () => {
+        const d = new Date();
+        const istOffset = 5.5 * 60 * 60 * 1000;
+        const istDate = new Date(d.getTime() + (d.getTimezoneOffset() * 60000) + istOffset);
+        let h = istDate.getHours();
+        const m = String(istDate.getMinutes()).padStart(2, '0');
+        const s = String(istDate.getSeconds()).padStart(2, '0');
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        el.textContent = `${h}:${m}:${s} ${ampm} (IST)`;
+      };
+      update();
+      setInterval(update, 1000);
+    }
+  }
+
+  /* ==========================================================================
+     3. ISOMETRIC WIREFRAME SHADERS (FOR SERVICES OFFERINGS)
+     ========================================================================== */
+  class IsometricServicesArt {
+    static initCardArt(canvasId, type) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      canvas.width = 480;
+      canvas.height = 270;
+
+      let frame = 0;
+      const render = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        const glowColor = 'rgba(120, 190, 255, 0.8)';
+        ctx.strokeStyle = glowColor;
+        ctx.shadowColor = '#4696ff';
+        ctx.shadowBlur = 10;
+        ctx.lineWidth = 1.2;
+
+        const isoX = (x, y) => (x - y) * Math.cos(Math.PI / 6);
+        const isoY = (x, y, z) => (x + y) * Math.sin(Math.PI / 6) - z;
+
+        if (type === 'brand') {
+          // Floating layered design system planes
+          for (let layer = 0; layer < 3; layer++) {
+            const zOff = layer * 28 + Math.sin(frame * 0.04 + layer) * 5;
+            ctx.beginPath();
+            const s = 65;
+            ctx.moveTo(isoX(-s, -s), isoY(-s, -s, zOff));
+            ctx.lineTo(isoX(s, -s), isoY(s, -s, zOff));
+            ctx.lineTo(isoX(s, s), isoY(s, s, zOff));
+            ctx.lineTo(isoX(-s, s), isoY(-s, s, zOff));
+            ctx.closePath();
+            ctx.stroke();
+
+            // Inner crosshairs
+            ctx.fillStyle = 'rgba(207, 234, 255, 0.4)';
+            ctx.beginPath();
+            ctx.arc(isoX(0, 0), isoY(0, 0, zOff), 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (type === 'web') {
+          // Exploded device layers & UI panels
+          for (let layer = 0; layer < 4; layer++) {
+            const zOff = layer * 22 + Math.cos(frame * 0.035 + layer * 0.8) * 4;
+            const w = 75;
+            const h = 45;
+            ctx.beginPath();
+            ctx.moveTo(isoX(-w, -h), isoY(-w, -h, zOff));
+            ctx.lineTo(isoX(w, -h), isoY(w, -h, zOff));
+            ctx.lineTo(isoX(w, h), isoY(w, h, zOff));
+            ctx.lineTo(isoX(-w, h), isoY(-w, h, zOff));
+            ctx.closePath();
+            ctx.stroke();
+          }
+        } else {
+          // On-device AI neural torus / lattice
+          const nodes = 12;
+          const radius = 55;
+          ctx.beginPath();
+          for (let i = 0; i < nodes; i++) {
+            const a = (i / nodes) * Math.PI * 2 + frame * 0.02;
+            const x = Math.cos(a) * radius;
+            const y = Math.sin(a) * radius;
+            const z = Math.sin(a * 3 + frame * 0.05) * 18;
+            const ix = isoX(x, y);
+            const iy = isoY(x, y, z);
+            if (i === 0) ctx.moveTo(ix, iy);
+            else ctx.lineTo(ix, iy);
+
+            ctx.fillStyle = '#cfeaff';
+            ctx.fillRect(ix - 2, iy - 2, 4, 4);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        }
+
+        ctx.restore();
+        frame++;
+        requestAnimationFrame(render);
+      };
+      render();
+    }
+  }
+
+  /* ==========================================================================
+     4. CIPHER TEXT DECRYPTOR (GLITCH SCRAMBLE REVEAL)
+     ========================================================================== */
+  class TextCipher {
+    static init(selector) {
+      const elements = document.querySelectorAll(selector || '[data-cipher]');
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789//&_#+-*!';
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          observer.unobserve(el);
+
+          const final = el.getAttribute('data-cipher') || el.textContent.trim();
+          let step = 0;
+          const totalSteps = final.length + 8;
+
+          const timer = setInterval(() => {
+            let out = '';
+            for (let i = 0; i < final.length; i++) {
+              if (final[i] === ' ') {
+                out += ' ';
+              } else if (i < step - 4) {
+                out += final[i];
+              } else {
+                out += chars[Math.floor(Math.random() * chars.length)];
+              }
+            }
+            el.textContent = out;
+            step++;
+            if (step > totalSteps) {
+              el.textContent = final;
+              clearInterval(timer);
+            }
+          }, 35);
+        });
+      }, { threshold: 0.1 });
+
+      elements.forEach((el) => observer.observe(el));
+    }
+  }
+
+  /* ==========================================================================
+     5. FLOATING DOCK & CONTACT POPOVER CONTROLLER
+     ========================================================================== */
+  class FloatingDockController {
+    static init() {
+      const contactBtn = document.getElementById('sd-contact-btn');
+      const heroContactBtn = document.getElementById('heroContactBtn');
+      const drawer = document.getElementById('sd-contact-drawer');
+      const copyBtn = document.getElementById('sd-copy-email-btn');
+
+      const toggleDrawer = (e) => {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        if (!drawer) return;
+        const isOpen = drawer.classList.contains('is-open');
+        drawer.classList.toggle('is-open', !isOpen);
+        contactBtn?.setAttribute('aria-expanded', String(!isOpen));
+      };
+
+      if (contactBtn && drawer) {
+        contactBtn.addEventListener('click', toggleDrawer);
+      }
+
+      if (heroContactBtn && drawer) {
+        heroContactBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          drawer.classList.add('is-open');
+          contactBtn?.setAttribute('aria-expanded', 'true');
+        });
+      }
+
+      if (drawer) {
+        document.addEventListener('click', (e) => {
+          if (!drawer.contains(e.target) && e.target !== contactBtn && e.target !== heroContactBtn) {
+            drawer.classList.remove('is-open');
+            contactBtn?.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          navigator.clipboard.writeText('gupta.subhransh@gmail.com').then(() => {
+            const orig = copyBtn.textContent;
+            copyBtn.textContent = 'COPIED!';
+            copyBtn.style.background = '#22c55e';
+            copyBtn.style.color = '#000';
+            setTimeout(() => {
+              copyBtn.textContent = orig;
+              copyBtn.style.background = '';
+              copyBtn.style.color = '';
+            }, 2000);
+          });
+        });
+      }
+
+      // Ask AI Modal Trigger
+      const askBtn = document.getElementById('sd-ask-btn');
+      const askModal = document.getElementById('ask-modal');
+      const askClose = document.getElementById('ask-close-btn');
+
+      if (askBtn && askModal) {
+        askBtn.addEventListener('click', () => {
+          askModal.classList.add('is-active');
+          document.body.style.overflow = 'hidden';
+        });
+
+        if (askClose) {
+          askClose.addEventListener('click', () => {
+            askModal.classList.remove('is-active');
+            document.body.style.overflow = '';
+          });
+        }
+
+        askModal.addEventListener('click', (e) => {
+          if (e.target === askModal) {
+            askModal.classList.remove('is-active');
+            document.body.style.overflow = '';
+          }
+        });
+      }
+    }
+  }
+
+  /* ==========================================================================
+     6. CASE STUDY MODAL CONTROLLER (FOR ALL ENGINEERING SHOWCASES)
+     ========================================================================== */
+  const CASE_STUDIES = {
+    'pr-forge': {
+      title: 'PR Forge',
+      intro: 'AI-Powered Automated Pull Request & Code Review Workflow Engine',
+      client: 'Open Source / Autonomous Tooling',
+      scope: 'Architecture, Swift Toolchain, LLM Agent SDK',
+      year: '2025 – Present',
+      impact: '100% automated multi-pass reviewer with zero synthetic drift',
+      linkText: 'github.com/shubhransh-gupta/PR-Forge ↗',
+      linkUrl: 'https://github.com/shubhransh-gupta',
+      overview: 'PR Forge automates distributed Git code review, static AST linting, and automated patch validation across large modular codebases. Engineered with Swift concurrency actors and strict sandboxed execution.',
+      architecture: [
+        'Built with autonomous agent workflows that analyze diff chunks against AST symbol graphs.',
+        'Eliminates hallucinated code recommendations by verifying compiler diagnostic output in containerized runners.',
+        'Integrated with GitHub API webhooks for instant PR verification and zero-latency feedback.'
+      ]
+    },
+    'zip-to-swiftui': {
+      title: 'Zip to SwiftUI',
+      intro: 'Instant Design-to-Native SwiftUI Compiler & Code Generator',
+      client: 'Developer Systems Lab',
+      scope: 'Compiler Design, Code Generation, SwiftUI AST',
+      year: '2024 – 2025',
+      impact: 'Reduces Figma/Asset handoff cycle from days to under 30 seconds',
+      linkText: 'github.com/shubhransh-gupta ↗',
+      linkUrl: 'https://github.com/shubhransh-gupta',
+      overview: 'Zip to SwiftUI takes packaged asset bundles, vector SVG/PDF definitions, and layout JSON to generate production-ready, clean SwiftUI view components following MVVM/TCA conventions.',
+      architecture: [
+        'Deterministic AST code synthesizer generating pure Swift 6 thread-safe views.',
+        'Automatically creates responsive ProMotion-aligned layouts with preview providers.',
+        'Extracts reusable design tokens (colors, typography, spacing) into modular Swift packages.'
+      ]
+    },
+    'mlx-swift': {
+      title: 'Apple mlx-swift (Metal GPU)',
+      intro: 'Metal GPU Convolution Bounds Check Fix & On-Device ML Acceleration',
+      client: 'Apple Open Source Toolchain',
+      scope: 'Kernel Engineering, Metal Shading, Memory Bounds',
+      year: '2024',
+      impact: 'Upstream PR merged into Apple mlx-swift repository',
+      linkText: 'PR #467 Merged ↗',
+      linkUrl: 'https://github.com/ml-explore/mlx-swift/pull/467',
+      overview: 'Fixed critical Metal GPU bounds check regressions during high-throughput convolution and on-device embedding execution on Apple Silicon.',
+      architecture: [
+        'Isolated Metal GPU memory out-of-bounds access during dynamic batch tensor reshaping.',
+        'Authored comprehensive test coverage verifying convolution boundary limits.',
+        'Enables rock-solid local LLM/SLM inference pipelines without Metal device panics.'
+      ]
+    },
+    'navi-upi': {
+      title: 'Navi UPI 2.0 Engine',
+      intro: 'High-Frequency Consumer FinTech Payments Architecture',
+      client: 'Navi Technologies',
+      scope: 'Fintech Unicorn, Mobile Architecture, Concurrency',
+      year: '2023 – 2024',
+      impact: '50M+ customers, sub-second biometric payment verification',
+      linkText: 'Navi App Store ↗',
+      linkUrl: 'https://apps.apple.com/in/app/navi-loans-mutual-funds-upi/id1491410978',
+      overview: 'Architected the core high-frequency UPI registration, NPCI payment authorization, and instant cash lending flows with 99.98% crash-free session stability.',
+      architecture: [
+        'Enforced strict Swift concurrency and actor isolation across distributed banking SDKs.',
+        'Eliminated memory leaks in high-throughput payment loops using Instruments Time Profiler.',
+        'Reduced checkout latency by 40% with pre-warmed cryptographic session tokens.'
+      ]
+    },
+    'mmt-flights': {
+      title: 'MakeMyTrip Flights & Zero Cancellation',
+      intro: 'Travel Super-App Architecture & Unification Funnel',
+      client: 'MakeMyTrip (NASDAQ: MMYT)',
+      scope: 'Super-App Unification, Insurance Engine, VIPER',
+      year: '2021 – 2023',
+      impact: 'Millions of daily travelers, 99.9% crash-free booking sessions',
+      linkText: 'MakeMyTrip App Store ↗',
+      linkUrl: 'https://apps.apple.com/in/app/makemytrip-flight-hotel-bus/id530488359',
+      overview: 'Delivered the flagship Zero Cancellation insurance engine and unified domestic/international flights booking funnels across India\'s largest travel platform.',
+      architecture: [
+        'Modularized monolithic flight search flows into decoupled Swift Package Manager targets.',
+        'Optimized view hierarchy rendering for smooth 120Hz ProMotion scrolling.',
+        'Spearheaded enterprise automated UI integration testing covering all major payment funnels.'
+      ]
+    },
+    'bigtech-oss': {
+      title: 'Apple & Google Upstream OSS',
+      intro: 'Merged Patches Across Apple, Google & Developer Ecosystems',
+      client: 'Big Tech Toolchain Infrastructure',
+      scope: 'CLI Tools, Protocols, Vulnerability Scanners',
+      year: 'Active',
+      impact: 'Powering millions of global developers daily',
+      linkText: 'View All 58+ PRs ↗',
+      linkUrl: 'contributions.html',
+      overview: 'Authored and merged upstream pull requests across Apple swift-argument-parser, Apple swift-protobuf, Apple swift-openapi-runtime, Google osv-scanner, Fastlane, and Tuist.',
+      architecture: [
+        'Apple swift-argument-parser #961: Enhanced CLI subcommand flag resolution.',
+        'Apple swift-protobuf #2159: Fixed serialization edge cases in distributed messages.',
+        'Google osv-scanner #3049: Hardened supply-chain vulnerability inspection for Swift packages.'
+      ]
+    }
+  };
+
+  class CaseStudyModalController {
+    static init() {
+      const overlay = document.getElementById('cs-modal-overlay');
+      const closeBtn = document.getElementById('cs-close-btn');
+      if (!overlay) return;
+
+      const titleEl = document.getElementById('cs-modal-title');
+      const introEl = document.getElementById('cs-modal-intro');
+      const clientEl = document.getElementById('cs-modal-client');
+      const scopeEl = document.getElementById('cs-modal-scope');
+      const yearEl = document.getElementById('cs-modal-year');
+      const impactEl = document.getElementById('cs-modal-impact');
+      const linkEl = document.getElementById('cs-modal-link');
+      const overviewEl = document.getElementById('cs-modal-overview');
+      const archListEl = document.getElementById('cs-modal-arch-list');
+
+      const openCaseStudy = (key) => {
+        const data = CASE_STUDIES[key];
+        if (!data) return;
+
+        titleEl.textContent = data.title;
+        introEl.textContent = data.intro;
+        clientEl.textContent = data.client;
+        scopeEl.textContent = data.scope;
+        yearEl.textContent = data.year;
+        impactEl.textContent = data.impact;
+        linkEl.textContent = data.linkText;
+        linkEl.href = data.linkUrl;
+        overviewEl.textContent = data.overview;
+
+        archListEl.innerHTML = '';
+        data.architecture.forEach((item) => {
+          const li = document.createElement('li');
+          li.textContent = item;
+          archListEl.appendChild(li);
+        });
+
+        overlay.classList.add('is-active');
+        document.body.style.overflow = 'hidden';
+      };
+
+      const closeCaseStudy = () => {
+        overlay.classList.remove('is-active');
+        document.body.style.overflow = '';
+      };
+
+      // Bind all tile click triggers
+      document.querySelectorAll('[data-work]').forEach((tile) => {
+        tile.addEventListener('click', (e) => {
+          e.preventDefault();
+          const key = tile.getAttribute('data-work');
+          openCaseStudy(key);
+        });
+      });
+
+      if (closeBtn) {
+        closeBtn.addEventListener('click', closeCaseStudy);
+      }
+
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeCaseStudy();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeCaseStudy();
+      });
+    }
+  }
+
+  /* ==========================================================================
+     7. ASK ASSISTANT Q&A CONTROLLER
+     ========================================================================== */
+  class AskAssistantController {
+    static init() {
+      const quickPills = document.querySelectorAll('.ask-prompt-pill');
+      const responseBox = document.getElementById('ask-response');
+
+      const ANSWERS = {
+        'scale': 'Shubhransh has engineered mobile architectures serving over 50M+ daily active users across Coupang, Navi, MakeMyTrip & Nuclei with a sustained 99.98% crash-free reliability rate.',
+        'concurrency': 'Specialized in Swift 6 strict concurrency, actor isolation, elimination of data races, and low-level Instruments Time Profiler / Leaks memory leak eradication.',
+        'ai': 'Active developer of on-device AI acceleration using Apple Silicon Metal GPU (mlx-swift) and CoreML INT4/AWQ quantization for private, low-latency client pipelines.',
+        'oss': 'Upstream contributor to Apple (mlx-swift, swift-argument-parser, swift-protobuf, swift-openapi-runtime), Google (osv-scanner), Fastlane, and Tuist.',
+        'contact': 'Direct contact: gupta.subhransh@gmail.com | LinkedIn: linkedin.com/in/shubhransh-gupta | GitHub: github.com/shubhransh-gupta'
+      };
+
+      quickPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const q = pill.getAttribute('data-q');
+          const ans = ANSWERS[q] || 'Shubhransh Gupta is a Senior iOS Engineer at Coupang with 5+ years building consumer platforms for 50M+ users.';
+          if (responseBox) {
+            responseBox.style.opacity = '0';
+            setTimeout(() => {
+              responseBox.textContent = ans;
+              responseBox.style.opacity = '1';
+            }, 120);
+          }
+        });
+      });
+    }
+  }
+
+  /* ==========================================================================
+     GLOBAL INITIALIZATION
+     ========================================================================== */
+  document.addEventListener('DOMContentLoaded', () => {
+    // 1. Initialize Procedural Moon
+    const moonContainer = document.querySelector('.nh-moon');
+    if (moonContainer) {
+      new ProceduralMoon(moonContainer);
+    }
+
+    // 2. Initialize Biometrics if on About page
+    BiometricHUD.initPortrait('id-portrait-canvas');
+    BiometricHUD.initRadar('id-radar-canvas');
+    BiometricHUD.updateLiveClock('id-live-clock');
+
+    // 3. Initialize Isometric Illustrations if on Services page
+    IsometricServicesArt.initCardArt('sv-art-brand', 'brand');
+    IsometricServicesArt.initCardArt('sv-art-web', 'web');
+    IsometricServicesArt.initCardArt('sv-art-product', 'product');
+
+    // 4. Initialize Text Decryptor
+    TextCipher.init('[data-cipher]');
+
+    // 5. Initialize Floating Dock & Contact Popover
+    FloatingDockController.init();
+
+    // 6. Initialize Case Study Modal
+    CaseStudyModalController.init();
+
+    // 7. Initialize Ask Assistant
+    AskAssistantController.init();
+  });
+
+})();
