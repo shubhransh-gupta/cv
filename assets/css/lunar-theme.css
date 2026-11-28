@@ -1181,11 +1181,13 @@ button {
   display: grid;
   grid-template-columns: 1fr;
   gap: 16px;
+  max-width: 840px;
+  margin: 0 auto;
 }
 
 @media (min-width: 768px) {
   .lunar-edu-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
   }
 }
 

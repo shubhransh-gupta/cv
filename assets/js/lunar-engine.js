@@ -925,15 +925,15 @@
       ]
     },
     'zip-to-swiftui': {
-      title: 'Zip to SwiftUI',
-      intro: 'Instant Design-to-Native SwiftUI Compiler & Code Generator',
+      title: 'Zip to SwiftUI (Spreading Aroma)',
+      intro: 'Native macOS Xcode App Transforming .zip/.xib to SwiftUI',
       client: 'Developer Systems Lab',
       scope: 'Compiler Design, Code Generation, SwiftUI AST',
       year: '2024 – 2025',
       impact: 'Reduces Figma/Asset handoff cycle from days to under 30 seconds',
-      linkText: 'github.com/shubhransh-gupta/ZipToSwiftUI ↗',
-      linkUrl: 'https://github.com/shubhransh-gupta/ZipToSwiftUI',
-      overview: 'Zip to SwiftUI takes packaged asset bundles, vector SVG/PDF definitions, and layout JSON to generate production-ready, clean SwiftUI view components following MVVM/TCA conventions.',
+      linkText: 'github.com/shubhransh-gupta/spreading-aroma ↗',
+      linkUrl: 'https://github.com/shubhransh-gupta/spreading-aroma',
+      overview: 'Spreading Aroma transforms bundled assets, .zip, and .xib definitions directly into clean, idiomatic SwiftUI views with zero third-party runtime dependencies.',
       architecture: [
         'Deterministic AST code synthesizer generating pure Swift 6 thread-safe views.',
         'Automatically creates responsive ProMotion-aligned layouts with preview providers.',
@@ -949,6 +949,8 @@
       impact: 'Upstream PR merged into Apple mlx-swift repository',
       linkText: 'PR #467 Merged ↗',
       linkUrl: 'https://github.com/ml-explore/mlx-swift/pull/467',
+      repoText: 'mlx-swift Repo ↗',
+      repoUrl: 'https://github.com/ml-explore/mlx-swift',
       overview: 'Fixed critical Metal GPU bounds check regressions during high-throughput convolution and on-device embedding execution on Apple Silicon.',
       architecture: [
         'Isolated Metal GPU memory out-of-bounds access during dynamic batch tensor reshaping.',
@@ -958,18 +960,38 @@
     },
     'courier-city': {
       title: 'Courier City — 3D Open World Browser Game',
-      intro: 'GTA-Inspired 3D Open-World Simulation & Physics Engine in Browser',
+      intro: 'Open-Source 3D Cel-Shaded Transit Simulator of 8 Indian Cities',
       client: 'Interactive 3D Graphics & Game Engine Lab',
       scope: 'Three.js, Cannon-ES Physics, WebGL 60 FPS, Procedural City',
       year: '2026',
       impact: '3,600+ lines of procedural rendering locked at 60 FPS in browser with 0 external 3D asset downloads',
       linkText: 'Play Live Game ↗',
       linkUrl: 'https://shubhransh-gupta.github.io/courier-city/',
+      repoText: 'View on GitHub ↗',
+      repoUrl: 'https://github.com/shubhransh-gupta/courier-city',
       overview: 'Courier City is a GTA-inspired 3D open-world browser game powered by Three.js and Cannon-ES physics across 3,600+ lines of procedural rendering without external 3D asset downloads. Drive vehicles, pilot aircraft, and navigate Bangalore\'s Silk Board interchange, Vidhana Soudha, and landmarks in real-time.',
       architecture: [
         'Procedural 3D city generation with zero external asset downloads — buildings, roads, and monuments synthesized dynamically via Three.js geometries.',
         'Rigid-body vehicle physics and aerodynamics computed with Cannon-ES, supporting ground vehicle drifting, collisions, and flight dynamics.',
         'Optimized WebGL rendering pipeline locked at 60 FPS with distance frustum culling, dynamic shadow maps, and minimal draw calls.'
+      ]
+    },
+    'battle-tanks': {
+      title: 'Battle Tanks — 3D Arcade Combat Simulator',
+      intro: 'High-Performance 3D Arcade Tank Combat Simulator with Middle of the Night & Russian Drift Phonk',
+      client: 'Interactive 3D Game Lab',
+      scope: 'Three.js, WebGL, 3D Physics Engine, Spatial Audio',
+      year: 'Live Game',
+      impact: 'Zero-latency browser 3D arcade combat simulator with locked 60 FPS performance',
+      linkText: 'Play Live Game ↗',
+      linkUrl: 'https://playbattletanks.vercel.app',
+      repoText: 'View on GitHub ↗',
+      repoUrl: 'https://github.com/shubhransh-gupta/battle-tanks',
+      overview: 'Battle Tanks is a high-performance 3D arcade tank combat simulator running directly in the browser. Features aggressive drift physics, projectile ballistic trajectories, spatial sound design, and procedural combat arenas.',
+      architecture: [
+        'Real-time Three.js WebGL graphics pipeline optimized for locked 60 FPS on desktop and mobile.',
+        'Custom vehicle physics model simulating arcade drift dynamics, track friction, and explosive projectile impacts.',
+        'High-energy phonk audio engine with dynamic spatial stereo mixing and recoil feedback.'
       ]
     },
     'shubhransh-proxy': {
@@ -979,29 +1001,15 @@
       scope: 'Network Extension, Swift 6, TLS Decryption, Traffic Simulation',
       year: '2024 – Present',
       impact: 'Zero-config local traffic interception with Map Local & HAR export',
-      linkText: 'shubhransh-gupta.github.io/ShubhranshProxy ↗',
+      linkText: 'Tool Homepage ↗',
       linkUrl: 'https://shubhransh-gupta.github.io/ShubhranshProxy/',
+      repoText: 'View on GitHub ↗',
+      repoUrl: 'https://github.com/shubhransh-gupta/ShubhranshProxy',
       overview: 'Shubhransh Proxy is a native macOS developer networking platform written in Swift enabling iOS engineers to inspect HTTP/1.1 and HTTP/2 payloads, perform on-the-fly SSL decryption, mock endpoints with Map Local, and export streaming HAR files.',
       architecture: [
         'Engineered with native Swift and Network.framework channels for microsecond-latency packet inspection.',
         'Local CA certificate generator allowing seamless dynamic TLS/SSL MITM decryption.',
         'Mocking rule engine supporting regex request matching, Map Local overrides, and streaming HAR exports.'
-      ]
-    },
-    'ragnoid': {
-      title: 'Ragnoid',
-      intro: 'On-Device Codebase Symbol RAG & Contextual Vector Retrieval Platform',
-      client: 'Autonomous Systems (Paid Membership)',
-      scope: 'Vector Search, AST Symbol Extraction, Local Embeddings',
-      year: '2024 – Present',
-      impact: 'Sub-50ms contextual code symbol retrieval for developer workflows',
-      linkText: 'Explore Tool & Membership ↗',
-      linkUrl: 'services.html',
-      overview: 'Ragnoid parses multi-target Swift codebases and framework symbol graphs, building local high-dimensional vector embeddings for instant semantic search and zero-cloud LLM context enrichment.',
-      architecture: [
-        'AST indexer parsing SwiftSyntax trees into semantic symbol graphs and architectural hierarchies.',
-        'Accelerated vector similarity search utilizing Apple Silicon Accelerate.framework vDSP primitives.',
-        'Seamless integration with local on-device SLMs and editor completion engines.'
       ]
     },
     'bigtech-oss': {
@@ -1013,6 +1021,8 @@
       impact: 'Powering millions of global developers daily',
       linkText: 'View All 58+ PRs ↗',
       linkUrl: 'contributions.html',
+      repoText: 'GitHub Profile ↗',
+      repoUrl: 'https://github.com/shubhransh-gupta',
       overview: 'Authored and merged upstream pull requests across Apple swift-argument-parser, Apple swift-protobuf, Apple swift-openapi-runtime, Google osv-scanner, Fastlane, and Tuist.',
       architecture: [
         'Apple swift-argument-parser #961: Enhanced CLI subcommand flag resolution.',
@@ -1035,6 +1045,7 @@
       const yearEl = document.getElementById('cs-modal-year');
       const impactEl = document.getElementById('cs-modal-impact');
       const linkEl = document.getElementById('cs-modal-link');
+      const repoEl = document.getElementById('cs-modal-repo');
       const overviewEl = document.getElementById('cs-modal-overview');
       const archListEl = document.getElementById('cs-modal-arch-list');
 
@@ -1050,6 +1061,17 @@
         impactEl.textContent = data.impact;
         linkEl.textContent = data.linkText;
         linkEl.href = data.linkUrl;
+
+        if (repoEl) {
+          if (data.repoUrl) {
+            repoEl.href = data.repoUrl;
+            repoEl.textContent = data.repoText || 'View on GitHub ↗';
+            repoEl.style.display = 'inline-flex';
+          } else {
+            repoEl.style.display = 'none';
+          }
+        }
+
         overviewEl.textContent = data.overview;
 
         archListEl.innerHTML = '';
@@ -1220,7 +1242,7 @@
   }
 
   /* ==========================================================================
-     10. PROJECT SHOWCASE EXPANDER CONTROLLER
+     10. PROJECT SHOWCASE EXPANDER CONTROLLER (SMOOTH FOLD & UNFOLD ANIMATION)
      ========================================================================== */
   class ProjectsExpanderController {
     static init() {
@@ -1231,15 +1253,27 @@
       btn.addEventListener('click', () => {
         const isExp = moreGrid.classList.contains('is-expanded');
         if (isExp) {
-          moreGrid.classList.remove('is-expanded');
-          btn.classList.remove('is-expanded');
-          const span = btn.querySelector('span');
-          if (span) span.textContent = 'Show All Engineering Systems & Open Source Projects (7)';
-          const prj = document.getElementById('projects');
-          if (prj) prj.scrollIntoView({ behavior: 'smooth' });
+          // Smooth fold transition
+          moreGrid.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+          moreGrid.style.opacity = '0';
+          moreGrid.style.transform = 'translateY(16px)';
+          setTimeout(() => {
+            moreGrid.classList.remove('is-expanded');
+            moreGrid.style.opacity = '';
+            moreGrid.style.transform = '';
+            moreGrid.style.transition = '';
+            btn.classList.remove('is-expanded');
+            btn.setAttribute('aria-expanded', 'false');
+            const span = btn.querySelector('span');
+            if (span) span.textContent = 'Show All Engineering Systems & Open Source Projects (7)';
+            const prj = document.getElementById('projects');
+            if (prj) prj.scrollIntoView({ behavior: 'smooth' });
+          }, 240);
         } else {
+          // Smooth unfold
           moreGrid.classList.add('is-expanded');
           btn.classList.add('is-expanded');
+          btn.setAttribute('aria-expanded', 'true');
           const span = btn.querySelector('span');
           if (span) span.textContent = 'Show Fewer Engineering Systems ↑';
           // Re-initialize 3D tilt on newly visible cards
