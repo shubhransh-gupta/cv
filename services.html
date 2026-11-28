@@ -24,30 +24,32 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/lunar-theme.css?v=15">
+  <link rel="stylesheet" href="assets/css/lunar-theme.css?v=16">
 </head>
 <body>
 
   <!-- Top Bar / Navigation Header -->
   <header class="lunar-topbar" role="banner">
     <div class="lunar-topbar-left">
-      <a href="index.html" class="lunar-back-btn">← BACK</a>
+      <a href="index.html" class="lunar-back-btn">← Shubhransh Gupta</a>
     </div>
-    <div class="lunar-region-tag">
-      <span class="active">EN</span>
-      <span>/</span>
-      <span class="active" style="color: var(--lunar-ice);">IN</span>
+    <div class="lunar-lang-picker" role="radiogroup" aria-label="Select Language">
+      <button type="button" class="lunar-lang-btn is-active" data-lang="en">EN</button>
+      <span class="lunar-lang-sep">/</span>
+      <button type="button" class="lunar-lang-btn" data-lang="fr">FR</button>
+      <span class="lunar-lang-sep">/</span>
+      <button type="button" class="lunar-lang-btn" data-lang="kr">KR</button>
     </div>
   </header>
 
   <!-- ====================================================================
-       SERVICES PAGE: 3-CARD OFFERINGS GRID WITH ARCHITECTURAL ICONS & PRICING
+       SERVICES PAGE: PUBLISHED DEVELOPER TOOLS & ECOSYSTEM
        ==================================================================== -->
   <main class="lunar-container sv-layout">
     <div class="sv-header">
-      <span class="lunar-kicker">// PUBLISHED DEVELOPER ECOSYSTEM &amp; SYSTEMS</span>
-      <h1 class="sv-title">Services &amp; Tools</h1>
-      <p class="sv-desc">
+      <span class="lunar-kicker" data-i18n="sv-kicker">// PUBLISHED DEVELOPER ECOSYSTEM &amp; SYSTEMS</span>
+      <h1 class="sv-title" data-i18n="sv-title">Services &amp; Tools</h1>
+      <p class="sv-desc" data-i18n="sv-desc">
         Production developer tools, systems utilities, 3D simulators, and autonomous AI agents published by Shubhransh Gupta. 100% Free and open-source for the global developer community.
       </p>
     </div>
@@ -389,24 +391,24 @@
         <circle cx="9" cy="11" r="1.5" fill="currentColor"/>
         <circle cx="15" cy="11" r="1.5" fill="currentColor"/>
       </svg>
-      <span>Ask</span>
+      <span data-i18n="dock-ask">Ask</span>
     </button>
 
     <div class="sd-bar">
       <a href="index.html" class="sd-item">
-        <span class="sd-dot"></span> Works
+        <span class="sd-dot"></span> <span data-i18n="dock-works">Works</span>
       </a>
       <a href="about.html" class="sd-item">
-        <span class="sd-dot"></span> About
+        <span class="sd-dot"></span> <span data-i18n="dock-about">About</span>
       </a>
       <a href="services.html" class="sd-item is-active" aria-current="page">
-        <span class="sd-dot"></span> Services
+        <span class="sd-dot"></span> <span data-i18n="dock-services">Services</span>
       </a>
       <a href="recommendations.html" class="sd-item">
-        <span class="sd-dot"></span> Endorsements
+        <span class="sd-dot"></span> <span data-i18n="dock-endorsements">Endorsements</span>
       </a>
       <button type="button" class="sd-item" id="sd-contact-btn" aria-expanded="false" aria-controls="sd-contact-drawer">
-        Contact
+        <span data-i18n="dock-contact">Contact</span>
       </button>
 
       <!-- Upward Expanding Contact Drawer -->
@@ -473,6 +475,6 @@
     </div>
   </div>
 
-  <script src="assets/js/lunar-engine.js?v=15"></script>
+  <script src="assets/js/lunar-engine.js?v=16"></script>
 </body>
 </html>

@@ -603,7 +603,7 @@
       // Procedural stippled biometric portrait
       const img = new Image();
       img.crossOrigin = 'anonymous';
-      img.src = 'assets/images/profile.png';
+      img.src = 'assets/images/profile-pixelated.png';
       img.onload = () => {
         const off = document.createElement('canvas');
         off.width = displayW;
@@ -1380,6 +1380,226 @@
   }
 
   /* ==========================================================================
+     12. LANGUAGE LOCALIZATION CONTROLLER (EN, FR, KR)
+     ========================================================================== */
+  class LunarI18nController {
+    static get translations() {
+      return {
+        en: {
+          'hero-name': 'Shubhransh Gupta',
+          'hero-role': 'SENIOR IOS ENGINEER &amp; MOBILE ARCHITECT',
+          'hero-intro': 'Engineering high-scale mobile platforms at <strong>Coupang</strong> with <strong>5+ years</strong> architecting consumer client systems across Coupang, Navi, MakeMyTrip &amp; Nuclei. <strong>50M+ DAU</strong>, <strong>99.98% crash-free</strong> stability, and upstream open-source contributor to Apple &amp; Google toolchains.',
+          'cta-journey': 'Explore Career Journey',
+          'cta-contact': 'Get in Touch',
+          'scale-title': 'Scale',
+          'journey-kicker': '// TRACK RECORD &amp; PRODUCTION SCALE',
+          'journey-title': 'Career Experience &amp; Systems Architecture',
+          'journey-desc': '5+ years architecting high-concurrency client platforms, payment engines, and enterprise SDKs.',
+          'projects-kicker': '// ENGINEERING WORK &amp; REPOSITORIES',
+          'projects-title': 'Production Architectures &amp; Autonomous Systems',
+          'projects-desc': 'High-concurrency mobile platforms, developer compilers, and upstream Big Tech infrastructure.',
+          'projects-expand': 'Show All Engineering Systems &amp; Open Source Projects (7)',
+          'projects-collapse': 'Show Fewer Engineering Systems ↑',
+          'edu-kicker': '// ACADEMIC FOUNDATIONS',
+          'edu-title': 'Education &amp; Core Systems Engineering',
+          'edu-desc': 'Deep grounding in distributed client systems, memory layout, and compiler toolchains.',
+          'edu-degree': 'Bachelor of Engineering (B.E.) in Computer Science',
+          'edu-school': 'B.N.M. Institute of Technology (BNMIT) · Bengaluru, India (Aug 2017 – Jun 2021)',
+          'footer-title': "Let's land your next project.",
+          'footer-contact': 'Contact Directly',
+          'footer-resume': 'View Verified Resume (PDF)',
+          'dock-ask': 'Ask',
+          'dock-career': 'Career',
+          'dock-works': 'Works',
+          'dock-about': 'About',
+          'dock-services': 'Services',
+          'dock-endorsements': 'Endorsements',
+          'dock-contact': 'Contact',
+          // About page
+          'about-kicker': 'TITLE // ARCHITECT',
+          'about-lbl-func': 'FUNCTION',
+          'about-val-func': 'MOBILE SYSTEMS / SWIFT 6 / HIGH-SCALE',
+          'about-lbl-service': 'IN SERVICE',
+          'about-val-service': '5+ YEARS IN PRODUCTION',
+          'about-lbl-skills': 'SPECIAL SKILLS',
+          'about-val-skills': 'SWIFT CONCURRENCY + METAL GPU + PROFILING',
+          'about-lbl-loc': 'LAST KNOWN LOCATION',
+          'about-val-loc': 'BENGALURU, INDIA',
+          'about-lbl-scale': 'PRODUCTION SCALE',
+          'about-val-scale': '50M+ DAU · 99.98% CRASH-FREE',
+          'about-sec1-pfx': '01 // HOW I GOT HERE',
+          'about-sec2-pfx': '02 // PRODUCTION WORK &amp; SCALE',
+          'about-sec3-pfx': '03 // ENGINEERING PHILOSOPHY',
+          // Services page
+          'sv-kicker': '// PUBLISHED DEVELOPER ECOSYSTEM &amp; SYSTEMS',
+          'sv-title': 'Services &amp; Tools',
+          'sv-desc': 'Production developer tools, systems utilities, 3D simulators, and autonomous AI agents published by Shubhransh Gupta. 100% Free and open-source for the global developer community.',
+          'sv-sec1-pfx': '// OPEN SOURCE MANIFESTO',
+          'sv-sec2-pfx': '// ARCHITECTURAL RIGOR',
+          'sv-sec3-pfx': '// CORE TOOLCHAINS &amp; STACK',
+          // Recommendations page
+          'rec-title': 'Verified Colleague Endorsements',
+          'rec-desc': 'Direct feedback and verified testimonials from engineering leads, managers, and architects who scaled high-concurrency systems alongside me across MakeMyTrip, Navi, Nuclei &amp; Coupang.'
+        },
+        fr: {
+          'hero-name': 'Shubhransh Gupta',
+          'hero-role': 'INGÉNIEUR iOS SENIOR &amp; ARCHITECTE MOBILE',
+          'hero-intro': 'Ingénierie de plateformes mobiles à grande échelle chez <strong>Coupang</strong> avec plus de <strong>5 ans d\'expérience</strong> dans l\'architecture de systèmes clients chez Coupang, Navi, MakeMyTrip &amp; Nuclei. Plus de <strong>50M DAU</strong>, stabilité <strong>99,98 % sans crash</strong>, et contributeur open-source pour Apple et Google.',
+          'cta-journey': 'Parcours Professionnel',
+          'cta-contact': 'Me Contacter',
+          'scale-title': 'Échelle',
+          'journey-kicker': '// BILAN &amp; PRODUCTION À GRANDE ÉCHELLE',
+          'journey-title': 'Parcours Professionnel &amp; Architecture Systèmes',
+          'journey-desc': 'Plus de 5 ans d\'expérience dans l\'architecture de plateformes hautement concurrentes, de moteurs de paiement et de SDK d\'entreprise.',
+          'projects-kicker': '// TRAVAUX D\'INGÉNIERIE &amp; PROJETS OPEN SOURCE',
+          'projects-title': 'Architecture de Production &amp; Systèmes Autonomes',
+          'projects-desc': 'Plateformes mobiles à haute concurrence, compilateurs pour développeurs et infrastructures Big Tech en amont.',
+          'projects-expand': 'Afficher Tous les Systèmes &amp; Projets Open Source (7)',
+          'projects-collapse': 'Afficher Moins ↑',
+          'edu-kicker': '// DIPLÔMES &amp; FORMATION ACADÉMIQUE',
+          'edu-title': 'Formation &amp; Ingénierie des Systèmes Fondamentaux',
+          'edu-desc': 'Solides compétences en systèmes distribués, gestion de la mémoire et chaînes de compilation.',
+          'edu-degree': 'Baccalauréat en Ingénierie (B.E.) en Informatique',
+          'edu-school': 'BNM Institute of Technology (BNMIT) · Bengaluru, Inde (Août 2017 – Juin 2021)',
+          'footer-title': 'Concrétisons votre prochain projet.',
+          'footer-contact': 'Contacter Directement',
+          'footer-resume': 'Consulter le CV Vérifié (PDF)',
+          'dock-ask': 'Poser',
+          'dock-career': 'Parcours',
+          'dock-works': 'Projets',
+          'dock-about': 'À Propos',
+          'dock-services': 'Services',
+          'dock-endorsements': 'Recommandations',
+          'dock-contact': 'Contact',
+          // About page
+          'about-kicker': 'TITRE // ARCHITECTE',
+          'about-lbl-func': 'FONCTION',
+          'about-val-func': 'SYSTÈMES MOBILES / SWIFT 6 / HAUTE ÉCHELLE',
+          'about-lbl-service': 'EN SERVICE',
+          'about-val-service': '5+ ANS EN PRODUCTION',
+          'about-lbl-skills': 'COMPÉTENCES CLÉS',
+          'about-val-skills': 'CONCURRENCE SWIFT + GPU METAL + PROFILAGE',
+          'about-lbl-loc': 'DERNIÈRE LOCALISATION',
+          'about-val-loc': 'BENGALURU, INDE',
+          'about-lbl-scale': 'ÉCHELLE DE PRODUCTION',
+          'about-val-scale': '50M+ DAU · 99,98 % SANS CRASH',
+          'about-sec1-pfx': '01 // MON PARCOURS',
+          'about-sec2-pfx': '02 // PRODUCTION &amp; ÉCHELLE',
+          'about-sec3-pfx': '03 // PHILOSOPHIE D\'INGÉNIERIE',
+          // Services page
+          'sv-kicker': '// ÉCOSYSTÈME DE DÉVELOPPEMENT &amp; SYSTÈMES',
+          'sv-title': 'Services &amp; Outils',
+          'sv-desc': 'Outils pour développeurs, utilitaires système, simulateurs 3D et agents IA autonomes publiés par Shubhransh Gupta. 100% gratuits et open-source pour la communauté mondiale.',
+          'sv-sec1-pfx': '// MANIFESTE OPEN SOURCE',
+          'sv-sec2-pfx': '// RIGUEUR ARCHITECTURALE',
+          'sv-sec3-pfx': '// OUTILS &amp; STACK TECHNIQUE',
+          // Recommendations page
+          'rec-title': 'Recommandations de Collègues',
+          'rec-desc': 'Retours directs et témoignages vérifiés de responsables d\'ingénierie, de managers et d\'architectes ayant collaboré sur des systèmes à haute concurrence chez MakeMyTrip, Navi, Nuclei et Coupang.'
+        },
+        kr: {
+          'hero-name': '슈브란시 굽타 (Shubhransh Gupta)',
+          'hero-role': '시니어 iOS 엔지니어 &amp; 모바일 아키텍트',
+          'hero-intro': '<strong>쿠팡(Coupang)</strong>에서 대규모 모바일 플랫폼을 설계하는 <strong>5년 이상 경력</strong>의 시니어 엔지니어입니다. 쿠팡, Navi, MakeMyTrip 및 Nuclei에 걸쳐 <strong>5,000만+ DAU</strong> 및 <strong>99.98% 무충돌 안정성</strong>을 달성했으며, Apple 및 Google 오픈소스 툴체인 기여자입니다.',
+          'cta-journey': '커리어 여정 탐색',
+          'cta-contact': '문의하기',
+          'scale-title': '규모',
+          'journey-kicker': '// 검증된 실적 &amp; 대규모 프로덕션',
+          'journey-title': '경력 사항 &amp; 시스템 아키텍처',
+          'journey-desc': '대규모 동시성 클라이언트 플랫폼, 결제 엔진 및 엔터프라이즈 SDK 설계 5년 이상 경력.',
+          'projects-kicker': '// 엔지니어링 프로젝트 &amp; 오픈 소스',
+          'projects-title': '프로덕션 아키텍처 및 자율 시스템',
+          'projects-desc': '고성능 동시성 모바일 플랫폼, 개발자 컴파일러 및 글로벌 빅테크 인프라 기여.',
+          'projects-expand': '모든 엔지니어링 시스템 및 오픈 소스 보기 (7)',
+          'projects-collapse': '간략히 보기 ↑',
+          'edu-kicker': '// 학력 및 학술 기반',
+          'edu-title': '학력 및 핵심 시스템 엔지니어링',
+          'edu-desc': '분산 클라이언트 시스템, 메모리 레이아웃 및 컴파일러 툴체인에 대한 깊은 기초 역량.',
+          'edu-degree': '컴퓨터 공학 학사 (B.E. Computer Science)',
+          'edu-school': 'BNM 공과대학교 (BNMIT) · 인도 벵갈루루 (2017.08 – 2021.06)',
+          'footer-title': '다음 프로젝트를 함께 실현해 보세요.',
+          'footer-contact': '직접 문의하기',
+          'footer-resume': '검증된 이력서 보기 (PDF)',
+          'dock-ask': '질문',
+          'dock-career': '경력',
+          'dock-works': '작품',
+          'dock-about': '소개',
+          'dock-services': '서비스',
+          'dock-endorsements': '추천사',
+          'dock-contact': '연락처',
+          // About page
+          'about-kicker': '직책 // 아키텍트',
+          'about-lbl-func': '직무',
+          'about-val-func': '모바일 시스템 / SWIFT 6 / 대규모 아키텍처',
+          'about-lbl-service': '경력',
+          'about-val-service': '5년 이상의 프로덕션 경력',
+          'about-lbl-skills': '핵심 역량',
+          'about-val-skills': 'SWIFT 동시성 + METAL GPU + 프로파일링',
+          'about-lbl-loc': '위치',
+          'about-val-loc': '인도 벵갈루루 (HQ)',
+          'about-lbl-scale': '프로덕션 규모',
+          'about-val-scale': '5,000만+ DAU · 99.98% 무충돌',
+          'about-sec1-pfx': '01 // 시작과 성장 과정',
+          'about-sec2-pfx': '02 // 프로덕션 경력 및 규모',
+          'about-sec3-pfx': '03 // 엔지니어링 철학',
+          // Services page
+          'sv-kicker': '// 공개 개발자 생태계 &amp; 시스템',
+          'sv-title': '서비스 및 개발 도구',
+          'sv-desc': '슈브란시 굽타가 공개한 프로덕션 개발자 도구, 시스템 유틸리티, 3D 시뮬레이터 및 자율 AI 에이전트입니다. 전 세계 개발자 커뮤니티를 위해 100% 무료 및 오픈 소스로 제공됩니다.',
+          'sv-sec1-pfx': '// 오픈 소스 선언문',
+          'sv-sec2-pfx': '// 아키텍처 완성도 및 엄격성',
+          'sv-sec3-pfx': '// 핵심 툴체인 및 기술 스택',
+          // Recommendations page
+          'rec-title': '동료 및 리더 추천사',
+          'rec-desc': 'MakeMyTrip, Navi, Nuclei 및 쿠팡(Coupang)에서 대규모 시스템을 함께 구축한 엔지니어링 리드, 매니저 및 아키텍트들의 검증된 추천사입니다.'
+        }
+      };
+    }
+
+    static init() {
+      const savedLang = localStorage.getItem('lunar_lang') || 'en';
+      this.apply(savedLang);
+
+      document.querySelectorAll('.lunar-lang-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const targetLang = btn.getAttribute('data-lang');
+          if (targetLang) {
+            this.setLang(targetLang);
+          }
+        });
+      });
+    }
+
+    static setLang(lang) {
+      if (!this.translations[lang]) return;
+      localStorage.setItem('lunar_lang', lang);
+      this.apply(lang);
+    }
+
+    static apply(lang) {
+      const dict = this.translations[lang] || this.translations.en;
+      document.documentElement.lang = (lang === 'kr' ? 'ko' : lang);
+
+      document.querySelectorAll('.lunar-lang-btn').forEach((btn) => {
+        const blang = btn.getAttribute('data-lang');
+        btn.classList.toggle('is-active', blang === lang);
+      });
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+            el.placeholder = dict[key];
+          } else {
+            el.innerHTML = dict[key];
+          }
+        }
+      });
+    }
+  }
+
+  /* ==========================================================================
      GLOBAL INITIALIZATION (RELIABLE BOOTSTRAPPER)
      ========================================================================== */
   const safeRun = (label, fn) => {
@@ -1393,6 +1613,9 @@
   const boot = () => {
     // 0. Initialize Preloader immediately so loading curtain displays smoothly
     safeRun('Preloader', () => LunarPreloaderController.init());
+
+    // 0.1 Initialize Language Localization
+    safeRun('I18n', () => LunarI18nController.init());
 
     // 1. Initialize Floating Dock & Contact Popover FIRST so contact is ALWAYS reactive!
     safeRun('FloatingDock', () => FloatingDockController.init());

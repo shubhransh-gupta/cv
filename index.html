@@ -72,12 +72,12 @@
   </script>
 
   <!-- Favicon & Fonts -->
-  <link rel="icon" href="favicon.svg?v=15" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/images/sg-mark.svg?v=15">
+  <link rel="icon" href="favicon.svg?v=16" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/images/sg-mark.svg?v=16">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/lunar-theme.css?v=15">
+  <link rel="stylesheet" href="assets/css/lunar-theme.css?v=16">
 </head>
 <body>
 
@@ -111,14 +111,16 @@
   <!-- Top Bar / Navigation Header (Clean, no file ID) -->
   <header class="lunar-topbar" role="banner">
     <div class="lunar-topbar-left">
-      <a href="index.html" style="font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--text-primary); text-decoration: none; letter-spacing: 0.05em;">
-        SG // ARCH
+      <a href="index.html" class="lunar-brand" style="font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--text-primary); text-decoration: none; letter-spacing: 0.05em;">
+        Shubhransh Gupta
       </a>
     </div>
-    <div class="lunar-region-tag">
-      <span class="active">EN</span>
-      <span>/</span>
-      <a href="about.html" style="color: inherit; text-decoration: none;">IN</a>
+    <div class="lunar-lang-picker" role="radiogroup" aria-label="Select Language">
+      <button type="button" class="lunar-lang-btn is-active" data-lang="en">EN</button>
+      <span class="lunar-lang-sep">/</span>
+      <button type="button" class="lunar-lang-btn" data-lang="fr">FR</button>
+      <span class="lunar-lang-sep">/</span>
+      <button type="button" class="lunar-lang-btn" data-lang="kr">KR</button>
     </div>
   </header>
 
@@ -146,7 +148,7 @@
 
     <!-- Desktop Sidebar: Companies Scaled -->
     <div class="nh-clients" aria-label="Companies Scaled">
-      <span class="nh-clients-title">Scale</span>
+      <span class="nh-clients-title" data-i18n="scale-title">Scale</span>
       <span class="nh-client-item">Coupang</span>
       <span class="nh-client-item">Navi UPI</span>
       <span class="nh-client-item">MakeMyTrip</span>
@@ -156,22 +158,22 @@
 
     <!-- Hero Center Copy -->
     <div class="nh-copy">
-      <h1 class="nh-name">Shubhransh Gupta</h1>
-      <div class="nh-role">SENIOR IOS ENGINEER &amp; MOBILE ARCHITECT</div>
-      <p class="nh-intro">
+      <h1 class="nh-name" data-i18n="hero-name">Shubhransh Gupta</h1>
+      <div class="nh-role" data-i18n="hero-role">SENIOR IOS ENGINEER &amp; MOBILE ARCHITECT</div>
+      <p class="nh-intro" data-i18n="hero-intro">
         Engineering high-scale mobile platforms at <strong>Coupang</strong> with <strong>5+ years</strong> architecting consumer client systems across Coupang, Navi, MakeMyTrip &amp; Nuclei. <strong>50M+ DAU</strong>, <strong>99.98% crash-free</strong> stability, and upstream open-source contributor to Apple &amp; Google toolchains.
       </p>
 
       <div class="nh-ctas">
         <a href="#journey" class="nh-cta-primary" aria-label="Explore Career Journey">
-          <span>Explore Career Journey</span>
+          <span data-i18n="cta-journey">Explore Career Journey</span>
           <svg class="cta-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <polyline points="19 12 12 19 5 12"></polyline>
           </svg>
         </a>
         <a href="#contact" class="nh-cta-secondary contact-trigger" id="heroContactBtn" aria-label="Get in Touch">
-          <span>Get in Touch</span>
+          <span data-i18n="cta-contact">Get in Touch</span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="2" y="4" width="20" height="16" rx="2"></rect>
             <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
@@ -188,9 +190,9 @@
   <section class="lunar-section" id="journey" aria-label="Career Journey">
     <div class="lunar-container">
       <div class="lunar-section-header">
-        <span class="lunar-kicker">// TRACK RECORD &amp; PRODUCTION SCALE</span>
-        <h2 class="lunar-title">Career Experience &amp; Systems Architecture</h2>
-        <p class="lunar-subtitle">5+ years architecting high-concurrency client platforms, payment engines, and enterprise SDKs.</p>
+        <span class="lunar-kicker" data-i18n="journey-kicker">// TRACK RECORD &amp; PRODUCTION SCALE</span>
+        <h2 class="lunar-title" data-i18n="journey-title">Career Experience &amp; Systems Architecture</h2>
+        <p class="lunar-subtitle" data-i18n="journey-desc">5+ years architecting high-concurrency client platforms, payment engines, and enterprise SDKs.</p>
       </div>
 
       <div class="lunar-exp-grid">
@@ -346,9 +348,9 @@
   <section class="lunar-section" id="projects" aria-label="Featured Projects">
     <div class="lunar-container">
       <div class="lunar-section-header">
-        <span class="lunar-kicker">// ENGINEERING WORK &amp; REPOSITORIES</span>
-        <h2 class="lunar-title">Production Architectures &amp; Autonomous Systems</h2>
-        <p class="lunar-subtitle">High-concurrency mobile platforms, developer compilers, and upstream Big Tech infrastructure.</p>
+        <span class="lunar-kicker" data-i18n="projects-kicker">// ENGINEERING WORK &amp; REPOSITORIES</span>
+        <h2 class="lunar-title" data-i18n="projects-title">Production Architectures &amp; Autonomous Systems</h2>
+        <p class="lunar-subtitle" data-i18n="projects-desc">High-concurrency mobile platforms, developer compilers, and upstream Big Tech infrastructure.</p>
       </div>
 
       <!-- Initial 2 Featured Case Studies -->
@@ -609,16 +611,16 @@
   <section class="lunar-section" id="education" aria-label="Education">
     <div class="lunar-container">
       <div class="lunar-section-header">
-        <span class="lunar-kicker">// ACADEMIC FOUNDATIONS</span>
-        <h2 class="lunar-title">Education &amp; Core Systems Engineering</h2>
-        <p class="lunar-subtitle">Deep grounding in distributed client systems, memory layout, and compiler toolchains.</p>
+        <span class="lunar-kicker" data-i18n="edu-kicker">// ACADEMIC FOUNDATIONS</span>
+        <h2 class="lunar-title" data-i18n="edu-title">Education &amp; Core Systems Engineering</h2>
+        <p class="lunar-subtitle" data-i18n="edu-desc">Deep grounding in distributed client systems, memory layout, and compiler toolchains.</p>
       </div>
 
       <div class="lunar-edu-grid">
         <div class="lunar-edu-card reveal-on-scroll">
           <div class="lunar-card-glare"></div>
-          <h3 class="lunar-edu-degree">Bachelor of Engineering (B.E.) in Computer Science</h3>
-          <div class="lunar-edu-inst">B.N.M. Institute of Technology (BNMIT) · Bengaluru, India (Aug 2017 – Jun 2021)</div>
+          <h3 class="lunar-edu-degree" data-i18n="edu-degree">Bachelor of Engineering (B.E.) in Computer Science</h3>
+          <div class="lunar-edu-inst" data-i18n="edu-school">B.N.M. Institute of Technology (BNMIT) · Bengaluru, India (Aug 2017 – Jun 2021)</div>
           <p class="lunar-edu-desc">
             Graduated with 8.45/10 GPA. Ranked #1 at College Level on GeeksForGeeks (2021) and awarded Summer Championship Award (2018). Rigorous grounding in operating systems, memory layout, distributed algorithms, low-level concurrency, and compiler construction.
           </p>
@@ -632,17 +634,17 @@
        ==================================================================== -->
   <footer class="lunar-horizon-cta" id="contact" role="contentinfo">
     <div class="lunar-container">
-      <h2 class="lunar-horizon-title">Let's build your next high-scale system.</h2>
+      <h2 class="lunar-horizon-title" data-i18n="footer-title">Let's land your next project.</h2>
       <div class="nh-ctas" style="margin-bottom: 24px;">
         <a href="mailto:gupta.subhransh@gmail.com" class="nh-cta-primary contact-trigger" aria-label="Contact Directly">
-          <span>Contact Directly</span>
+          <span data-i18n="footer-contact">Contact Directly</span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="7" y1="17" x2="17" y2="7"></line>
             <polyline points="7 7 17 7 17 17"></polyline>
           </svg>
         </a>
         <a href="assets/resume/Shubhransh-Gupta-Resume.pdf" target="_blank" rel="noopener" class="nh-cta-secondary">
-          <span>View Verified Resume (PDF)</span>
+          <span data-i18n="footer-resume">View Verified Resume (PDF)</span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="7" y1="17" x2="17" y2="7"></line>
             <polyline points="7 7 17 7 17 17"></polyline>
@@ -670,28 +672,28 @@
         <circle cx="9" cy="11" r="1.5" fill="currentColor"/>
         <circle cx="15" cy="11" r="1.5" fill="currentColor"/>
       </svg>
-      <span>Ask</span>
+      <span data-i18n="dock-ask">Ask</span>
     </button>
 
     <!-- Center/Right: Pages Bar -->
     <div class="sd-bar">
       <a href="#journey" class="sd-item">
-        <span class="sd-dot"></span> Career
+        <span class="sd-dot"></span> <span data-i18n="dock-career">Career</span>
       </a>
       <a href="#projects" class="sd-item is-active" aria-current="page">
-        <span class="sd-dot"></span> Works
+        <span class="sd-dot"></span> <span data-i18n="dock-works">Works</span>
       </a>
       <a href="about.html" class="sd-item">
-        <span class="sd-dot"></span> About
+        <span class="sd-dot"></span> <span data-i18n="dock-about">About</span>
       </a>
       <a href="services.html" class="sd-item">
-        <span class="sd-dot"></span> Services
+        <span class="sd-dot"></span> <span data-i18n="dock-services">Services</span>
       </a>
       <a href="recommendations.html" class="sd-item">
-        <span class="sd-dot"></span> Endorsements
+        <span class="sd-dot"></span> <span data-i18n="dock-endorsements">Endorsements</span>
       </a>
       <button type="button" class="sd-item" id="sd-contact-btn" aria-expanded="false" aria-controls="sd-contact-drawer">
-        Contact
+        <span data-i18n="dock-contact">Contact</span>
       </button>
 
       <!-- Upward Expanding Contact Drawer -->
@@ -808,6 +810,6 @@
   </div>
 
   <!-- Engine Scripts -->
-  <script src="assets/js/lunar-engine.js?v=15"></script>
+  <script src="assets/js/lunar-engine.js?v=16"></script>
 </body>
 </html>
