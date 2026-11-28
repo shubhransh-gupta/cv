@@ -587,6 +587,91 @@
   /* ==========================================================================
      2. BIOMETRIC & RADAR HUD VISUALS (FOR ABOUT DOSSIER)
      ========================================================================== */
+  class BiometricPortraitRevealController {
+    static init() {
+      const box = document.getElementById('id-portrait-box');
+      const realImg = document.getElementById('id-portrait-real');
+      if (!box || !realImg) return;
+
+      let isHovered = false;
+      let targetX = 85;
+      let targetY = 107;
+      let currentX = 85;
+      let currentY = 107;
+      let rafId = null;
+
+      const render = () => {
+        // High-framerate fluid cursor spring tracking (0.35 lerp)
+        currentX += (targetX - currentX) * 0.35;
+        currentY += (targetY - currentY) * 0.35;
+
+        box.style.setProperty('--lens-x', currentX.toFixed(1) + 'px');
+        box.style.setProperty('--lens-y', currentY.toFixed(1) + 'px');
+
+        if (isHovered || Math.abs(targetX - currentX) > 0.3 || Math.abs(targetY - currentY) > 0.3) {
+          rafId = requestAnimationFrame(render);
+        } else {
+          rafId = null;
+        }
+      };
+
+      const setCoordsFromEvent = (clientX, clientY) => {
+        const rect = box.getBoundingClientRect();
+        targetX = Math.max(0, Math.min(rect.width, clientX - rect.left));
+        targetY = Math.max(0, Math.min(rect.height, clientY - rect.top));
+      };
+
+      box.addEventListener('pointerenter', (e) => {
+        isHovered = true;
+        const rect = box.getBoundingClientRect();
+        targetX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+        targetY = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+        currentX = targetX;
+        currentY = targetY;
+        box.style.setProperty('--lens-x', currentX.toFixed(1) + 'px');
+        box.style.setProperty('--lens-y', currentY.toFixed(1) + 'px');
+        box.style.setProperty('--lens-opacity', '1');
+        if (!rafId) rafId = requestAnimationFrame(render);
+      });
+
+      box.addEventListener('pointermove', (e) => {
+        setCoordsFromEvent(e.clientX, e.clientY);
+        if (!rafId) rafId = requestAnimationFrame(render);
+      });
+
+      box.addEventListener('pointerleave', () => {
+        isHovered = false;
+        box.style.setProperty('--lens-opacity', '0');
+      });
+
+      // Mobile touch interactions
+      box.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches[0]) {
+          isHovered = true;
+          setCoordsFromEvent(e.touches[0].clientX, e.touches[0].clientY);
+          currentX = targetX;
+          currentY = targetY;
+          box.style.setProperty('--lens-x', currentX.toFixed(1) + 'px');
+          box.style.setProperty('--lens-y', currentY.toFixed(1) + 'px');
+          box.style.setProperty('--lens-opacity', '1');
+          if (!rafId) rafId = requestAnimationFrame(render);
+        }
+      }, { passive: true });
+
+      box.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches[0]) {
+          setCoordsFromEvent(e.touches[0].clientX, e.touches[0].clientY);
+          if (!rafId) rafId = requestAnimationFrame(render);
+        }
+      }, { passive: true });
+
+      box.addEventListener('touchend', () => {
+        isHovered = false;
+        box.style.setProperty('--lens-opacity', '0');
+      });
+    }
+  }
+
   class BiometricHUD {
     static initPortrait(canvasId) {
       const canvas = document.getElementById(canvasId);
@@ -1644,6 +1729,7 @@
 
     // 4. Initialize Biometrics if on About page
     safeRun('Biometrics', () => {
+      BiometricPortraitRevealController.init();
       BiometricHUD.initPortrait('id-portrait-canvas');
       BiometricHUD.initRadar('id-radar-canvas');
     });
