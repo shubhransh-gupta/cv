@@ -852,18 +852,26 @@
         contactBtn.addEventListener('click', toggleDrawer);
       }
 
-      if (heroContactBtn && drawer) {
-        heroContactBtn.addEventListener('click', (e) => {
+      // Bind all contact trigger buttons across the page
+      const allContactTriggers = document.querySelectorAll('#heroContactBtn, .contact-trigger, [data-contact-trigger]');
+      allContactTriggers.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
-          drawer.classList.add('is-open');
-          contactBtn?.setAttribute('aria-expanded', 'true');
+          if (drawer) {
+            drawer.classList.add('is-open');
+            contactBtn?.setAttribute('aria-expanded', 'true');
+          }
         });
-      }
+      });
 
       if (drawer) {
         document.addEventListener('click', (e) => {
-          if (!drawer.contains(e.target) && e.target !== contactBtn && e.target !== heroContactBtn) {
+          const isTrigger = e.target.closest('#sd-contact-btn') || 
+                            e.target.closest('#heroContactBtn') || 
+                            e.target.closest('.contact-trigger') || 
+                            e.target.closest('[data-contact-trigger]');
+          if (!drawer.contains(e.target) && !isTrigger) {
             drawer.classList.remove('is-open');
             contactBtn?.setAttribute('aria-expanded', 'false');
           }
@@ -898,6 +906,21 @@
         });
 
         if (askClose) {
+          askClose.addEventListener('click', () => {
+            askModal.classList.remove('is-active');
+            document.body.style.overflow = '';
+          });
+        }
+
+        askModal.addEventListener('click', (e) => {
+          if (e.target === askModal) {
+            askModal.classList.remove('is-active');
+            document.body.style.overflow = '';
+          }
+        });
+      }
+    }
+  }
           askClose.addEventListener('click', () => {
             askModal.classList.remove('is-active');
             document.body.style.overflow = '';
@@ -966,36 +989,52 @@
         'Enables rock-solid local LLM/SLM inference pipelines without Metal device panics.'
       ]
     },
-    'navi-upi': {
-      title: 'Navi UPI 2.0 Engine',
-      intro: 'High-Frequency Consumer FinTech Payments Architecture',
-      client: 'Navi Technologies',
-      scope: 'Fintech Unicorn, Mobile Architecture, Concurrency',
-      year: '2023 – 2024',
-      impact: '50M+ customers, sub-second biometric payment verification',
-      linkText: 'Navi App Store ↗',
-      linkUrl: 'https://apps.apple.com/in/app/navi-loans-mutual-funds-upi/id1491410978',
-      overview: 'Architected the core high-frequency UPI registration, NPCI payment authorization, and instant cash lending flows with 99.98% crash-free session stability.',
+    'courier-city': {
+      title: 'Courier City',
+      intro: 'High-Concurrency Autonomous Routing & Spatial Logistics Simulator',
+      client: 'Systems Architecture Lab',
+      scope: 'Spatial Routing, Swift 6 Concurrency, Metal Shaders',
+      year: '2025',
+      impact: 'Simulating 10,000+ autonomous agents with sub-millisecond dispatch',
+      linkText: 'github.com/shubhransh-gupta/Courier-City ↗',
+      linkUrl: 'https://github.com/shubhransh-gupta',
+      overview: 'Courier City is a real-time spatial logistics and delivery dispatch engine simulating tens of thousands of active couriers with shortest-path routing, constraint satisfaction, and Metal GPU pathfinding.',
       architecture: [
-        'Enforced strict Swift concurrency and actor isolation across distributed banking SDKs.',
-        'Eliminated memory leaks in high-throughput payment loops using Instruments Time Profiler.',
-        'Reduced checkout latency by 40% with pre-warmed cryptographic session tokens.'
+        'Built with actor-isolated dispatch pools eliminating thread contention across 10k+ concurrent routing calculations.',
+        'Custom spatial A* graph partitioner running in parallel across Apple Silicon CPU/GPU cores.',
+        'Zero-allocation memory models for tick-by-tick real-time courier state updates.'
       ]
     },
-    'mmt-flights': {
-      title: 'MakeMyTrip Flights & Zero Cancellation',
-      intro: 'Travel Super-App Architecture & Unification Funnel',
-      client: 'MakeMyTrip (NASDAQ: MMYT)',
-      scope: 'Super-App Unification, Insurance Engine, VIPER',
-      year: '2021 – 2023',
-      impact: 'Millions of daily travelers, 99.9% crash-free booking sessions',
-      linkText: 'MakeMyTrip App Store ↗',
-      linkUrl: 'https://apps.apple.com/in/app/makemytrip-flight-hotel-bus/id530488359',
-      overview: 'Delivered the flagship Zero Cancellation insurance engine and unified domestic/international flights booking funnels across India\'s largest travel platform.',
+    'shubhransh-proxy': {
+      title: 'Shubhransh Proxy',
+      intro: 'High-Throughput Local Network Interception & SSL Decryption Suite',
+      client: 'Developer Systems Lab (Paid Membership)',
+      scope: 'Network Extension, TLS Man-in-the-Middle, Traffic Simulation',
+      year: '2024 – Present',
+      impact: 'Zero-config local traffic interception for iOS simulators and physical devices',
+      linkText: 'Explore Tool & Membership ↗',
+      linkUrl: 'services.html',
+      overview: 'Shubhransh Proxy is a dedicated developer networking platform enabling iOS engineers to inspect HTTP/1.1 and HTTP/2 payloads, inject mock latency, simulate network dropped packets, and rewrite API responses on the fly.',
       architecture: [
-        'Modularized monolithic flight search flows into decoupled Swift Package Manager targets.',
-        'Optimized view hierarchy rendering for smooth 120Hz ProMotion scrolling.',
-        'Spearheaded enterprise automated UI integration testing covering all major payment funnels.'
+        'Engineered with Network.framework and custom Swift NIO channels for microsecond-latency packet inspection.',
+        'Local CA certificate generator allowing seamless dynamic TLS/SSL MITM decryption.',
+        'Mocking rule engine supporting regex request matching, status overriding, and payload mutation.'
+      ]
+    },
+    'ragnoid': {
+      title: 'Ragnoid',
+      intro: 'On-Device Codebase Symbol RAG & Contextual Vector Retrieval Platform',
+      client: 'Autonomous Systems (Paid Membership)',
+      scope: 'Vector Search, AST Symbol Extraction, Local Embeddings',
+      year: '2024 – Present',
+      impact: 'Sub-50ms contextual code symbol retrieval for developer workflows',
+      linkText: 'Explore Tool & Membership ↗',
+      linkUrl: 'services.html',
+      overview: 'Ragnoid parses multi-target Swift codebases and framework symbol graphs, building local high-dimensional vector embeddings for instant semantic search and zero-cloud LLM context enrichment.',
+      architecture: [
+        'AST indexer parsing SwiftSyntax trees into semantic symbol graphs and architectural hierarchies.',
+        'Accelerated vector similarity search utilizing Apple Silicon Accelerate.framework vDSP primitives.',
+        'Seamless integration with local on-device SLMs and editor completion engines.'
       ]
     },
     'bigtech-oss': {
@@ -1125,7 +1164,7 @@
       const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (prefersReduced) return;
 
-      const tiltTargets = document.querySelectorAll('.lunar-tile, .lunar-edu-card, .id-card, .sv-card');
+      const tiltTargets = document.querySelectorAll('.lunar-tile, .lunar-exp-card, .lunar-edu-card, .lunar-rec-card, .sv-card, .sv-tool-card, .id-card');
 
       tiltTargets.forEach((card) => {
         let glare = card.querySelector('.lunar-card-glare');
@@ -1214,6 +1253,36 @@
   }
 
   /* ==========================================================================
+     10. PROJECT SHOWCASE EXPANDER CONTROLLER
+     ========================================================================== */
+  class ProjectsExpanderController {
+    static init() {
+      const btn = document.getElementById('lunar-expand-projects-btn');
+      const moreGrid = document.getElementById('lunar-mosaic-more');
+      if (!btn || !moreGrid) return;
+
+      btn.addEventListener('click', () => {
+        const isExp = moreGrid.classList.contains('is-expanded');
+        if (isExp) {
+          moreGrid.classList.remove('is-expanded');
+          btn.classList.remove('is-expanded');
+          const span = btn.querySelector('span');
+          if (span) span.textContent = 'Show All Engineering Systems & Open Source Projects (7)';
+          const prj = document.getElementById('projects');
+          if (prj) prj.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          moreGrid.classList.add('is-expanded');
+          btn.classList.add('is-expanded');
+          const span = btn.querySelector('span');
+          if (span) span.textContent = 'Show Fewer Engineering Systems ↑';
+          // Re-initialize 3D tilt on newly visible cards
+          Interactive3DController.init();
+        }
+      });
+    }
+  }
+
+  /* ==========================================================================
      GLOBAL INITIALIZATION (RELIABLE BOOTSTRAPPER)
      ========================================================================== */
   const boot = () => {
@@ -1250,6 +1319,9 @@
 
     // 9. Initialize Scroll Reveal
     ScrollRevealController.init();
+
+    // 10. Initialize Projects Showcase Expander
+    ProjectsExpanderController.init();
   };
 
   if (document.readyState === 'loading') {

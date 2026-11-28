@@ -19,12 +19,12 @@
   <meta name="application-name" content="Shubhransh Gupta">
   <meta name="apple-mobile-web-app-title" content="Shubhransh Gupta">
 
-  <link rel="icon" href="favicon.svg?v=10" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/images/sg-mark.svg?v=10">
+  <link rel="icon" href="favicon.svg?v=13" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/images/sg-mark.svg?v=13">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/lunar-theme.css?v=12">
+  <link rel="stylesheet" href="assets/css/lunar-theme.css?v=13">
 </head>
 <body>
 
@@ -32,7 +32,6 @@
   <header class="lunar-topbar" role="banner">
     <div class="lunar-topbar-left">
       <a href="index.html" class="lunar-back-btn">← BACK</a>
-      <span class="lunar-file-id">FILE // SG-2026-BIO</span>
     </div>
     <div class="lunar-region-tag">
       <span class="active">EN</span>
@@ -191,12 +190,21 @@
     <div class="lunar-container">
       <h2 class="lunar-horizon-title">Let's build your next high-scale system.</h2>
       <div class="nh-ctas" style="margin-bottom: 32px;">
-        <a href="mailto:gupta.subhransh@gmail.com" class="nh-cta-primary">Contact Directly ✉</a>
-        <a href="assets/resume/Shubhransh-Gupta-Resume.pdf" target="_blank" rel="noopener" class="nh-cta-secondary">View Verified Resume (PDF) ↗</a>
+        <a href="mailto:gupta.subhransh@gmail.com" class="nh-cta-primary contact-trigger" aria-label="Contact Directly">
+          <span>Contact Directly</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="7" y1="17" x2="17" y2="7"></line>
+            <polyline points="7 7 17 7 17 17"></polyline>
+          </svg>
+        </a>
+        <a href="assets/resume/Shubhransh-Gupta-Resume.pdf" target="_blank" rel="noopener" class="nh-cta-secondary">
+          <span>View Verified Resume (PDF)</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="7" y1="17" x2="17" y2="7"></line>
+            <polyline points="7 7 17 7 17 17"></polyline>
+          </svg>
+        </a>
       </div>
-      <p style="font-family: var(--font-mono); font-size: 11px; color: var(--text-dim);">
-        Created with ❤️ by Shubhransh Gupta · Bengaluru, India
-      </p>
     </div>
 
     <div class="lunar-reticle">
@@ -229,7 +237,10 @@
       <a href="services.html" class="sd-item">
         <span class="sd-dot"></span> Services
       </a>
-      <button type="button" class="sd-item" id="sd-contact-btn" aria-expanded="false" aria-controls="sd-contact-drawer">
+      <a href="recommendations.html" class="sd-item">
+        <span class="sd-dot"></span> Endorsements
+      </a>
+      <button type="button" class="sd-item contact-trigger" id="sd-contact-btn" aria-expanded="false" aria-controls="sd-contact-drawer">
         Contact
       </button>
 
@@ -237,9 +248,19 @@
       <div class="sd-drawer" id="sd-contact-drawer" role="region" aria-label="Quick Contact Drawer">
         <div class="sd-drawer-row">
           <span class="sd-drawer-label">EMAIL</span>
-          <span style="font-size: 11px;">gupta.subhransh@gmail.com</span>
+          <span style="font-size: 11px; font-family: var(--font-mono);">gupta.subhransh@gmail.com</span>
           <button type="button" class="sd-copy-btn" id="sd-copy-email-btn">COPY</button>
         </div>
+        <a href="mailto:gupta.subhransh@gmail.com" class="sd-drawer-row">
+          <span class="sd-drawer-label">MAIL APP</span>
+          <span>Open in Mail</span>
+          <span>↗</span>
+        </a>
+        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=gupta.subhransh@gmail.com" target="_blank" rel="noopener" class="sd-drawer-row">
+          <span class="sd-drawer-label">WEBMAIL</span>
+          <span>Open in Gmail</span>
+          <span>↗</span>
+        </a>
         <a href="https://github.com/shubhransh-gupta" target="_blank" rel="noopener" class="sd-drawer-row">
           <span class="sd-drawer-label">GITHUB</span>
           <span>@shubhransh-gupta</span>
@@ -287,6 +308,6 @@
     </div>
   </div>
 
-  <script src="assets/js/lunar-engine.js?v=12"></script>
+  <script src="assets/js/lunar-engine.js?v=13"></script>
 </body>
 </html>

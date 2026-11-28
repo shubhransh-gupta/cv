@@ -902,9 +902,190 @@ button {
   color: var(--text-secondary);
 }
 
+/* Project Showcase Expander (Show only 2 initially, expand to all) */
+.lunar-mosaic-more {
+  display: none;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  margin-top: 20px;
+  width: 100%;
+  animation: mosaicFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (min-width: 768px) {
+  .lunar-mosaic-more {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1080px) {
+  .lunar-mosaic-more {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.lunar-mosaic-more.is-expanded {
+  display: grid;
+}
+
+@keyframes mosaicFadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.lunar-expand-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
+}
+
+.lunar-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 28px;
+  background: #11141c;
+  border: 1px solid rgba(207, 234, 255, 0.25);
+  border-radius: var(--radius-pill);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+.lunar-expand-btn:hover {
+  background: #182030;
+  border-color: var(--lunar-ice);
+  color: var(--lunar-ice);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(120, 190, 255, 0.3);
+}
+
+.lunar-expand-btn .expand-arrow {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lunar-expand-btn.is-expanded .expand-arrow {
+  transform: rotate(180deg);
+}
+
 /* ==========================================================================
-   CAREER EXPERIENCE TIMELINE (RMOON STYLE)
+   CAREER EXPERIENCE TIMELINE & 3D DOSSIER CARDS (RMOON STYLE)
    ========================================================================== */
+.lunar-exp-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.lunar-exp-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 32px 28px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transform-style: preserve-3d;
+  will-change: transform, box-shadow, border-color;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.lunar-exp-card:hover {
+  border-color: var(--border-accent);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7), 0 0 30px rgba(120, 190, 255, 0.22);
+}
+
+.lunar-exp-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 16px;
+}
+
+.lunar-exp-role {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
+}
+
+.lunar-exp-company {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--lunar-ice);
+  margin-top: 4px;
+}
+
+.lunar-exp-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lunar-exp-dates {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.lunar-exp-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(20, 30, 48, 0.85);
+  border: 1px solid rgba(120, 190, 255, 0.3);
+  color: var(--lunar-ice);
+}
+
+.lunar-exp-bullets {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lunar-exp-bullet {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  position: relative;
+  padding-left: 20px;
+}
+
+.lunar-exp-bullet::before {
+  content: "◆";
+  position: absolute;
+  left: 0;
+  top: 1px;
+  font-size: 9px;
+  color: var(--lunar-ice);
+}
+
+.lunar-exp-bullet strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.lunar-exp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
 .lunar-timeline {
   display: flex;
   flex-direction: column;
@@ -1758,7 +1939,7 @@ button {
 .lunar-horizon-cta {
   position: relative;
   text-align: center;
-  padding: 80px 20px 100px;
+  padding: 80px 20px 170px;
   overflow: hidden;
   margin-top: 48px;
 }
@@ -1787,7 +1968,7 @@ button {
 
 .lunar-reticle {
   position: absolute;
-  bottom: 110px;
+  bottom: 48px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -1896,4 +2077,167 @@ button {
   line-height: 1.6;
   color: var(--text-secondary);
   margin-bottom: 16px;
+}
+
+/* ==========================================================================
+   RECOMMENDATIONS / ENDORSEMENTS (RMOON STYLE)
+   ========================================================================== */
+.lunar-rec-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+@media (min-width: 768px) {
+  .lunar-rec-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.lunar-rec-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 32px 28px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transform-style: preserve-3d;
+  will-change: transform, box-shadow, border-color;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.lunar-rec-card:hover {
+  border-color: var(--border-accent);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7), 0 0 30px rgba(120, 190, 255, 0.2);
+}
+
+.lunar-rec-quote-mark {
+  font-family: var(--font-sans);
+  font-size: 36px;
+  line-height: 1;
+  color: var(--lunar-ice);
+  opacity: 0.5;
+  margin-bottom: 12px;
+}
+
+.lunar-rec-text {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+}
+
+.lunar-rec-author-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 16px;
+}
+
+.lunar-rec-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.lunar-rec-role {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--lunar-blue);
+  margin-top: 2px;
+}
+
+.lunar-rec-verified {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(34, 197, 94, 0.15);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  color: #4ade80;
+}
+
+/* ==========================================================================
+   SERVICES: PUBLISHED TOOLS & PLATFORM MEMBERSHIPS
+   ========================================================================== */
+.sv-tools-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  margin-top: 24px;
+}
+
+@media (min-width: 900px) {
+  .sv-tools-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.sv-tool-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  will-change: transform, box-shadow, border-color;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.sv-tool-card:hover {
+  border-color: var(--border-accent);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7), 0 0 30px rgba(120, 190, 255, 0.22);
+}
+
+.sv-tool-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.sv-tool-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.sv-tool-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(168, 85, 247, 0.2);
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  color: #d8b4fe;
+}
+
+.sv-tool-desc {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.sv-tool-footer {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 16px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.sv-tool-tier {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--lunar-ice);
+  font-weight: 600;
 }
