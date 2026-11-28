@@ -85,7 +85,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/lunar-theme.css?v=10">
+  <link rel="stylesheet" href="assets/css/lunar-theme.css?v=12">
 </head>
 <body>
 
@@ -142,7 +142,7 @@
       </p>
 
       <div class="nh-ctas">
-        <a href="#timeline" class="nh-cta-primary">Explore Career Journey ↓</a>
+        <a href="#journey" class="nh-cta-primary">Explore Career Journey <span class="cta-arrow">↓</span></a>
         <a href="mailto:gupta.subhransh@gmail.com" class="nh-cta-secondary" id="heroContactBtn">Get in Touch ✉</a>
       </div>
     </div>
@@ -161,11 +161,12 @@
 
       <div class="lunar-mosaic">
         <!-- Tile 1: PR Forge -->
-        <article class="lunar-tile" data-work="pr-forge" role="button" tabindex="0" aria-label="PR Forge Case Study">
+        <article class="lunar-tile reveal-on-scroll" data-work="pr-forge" role="button" tabindex="0" aria-label="PR Forge Case Study">
           <div class="lunar-tile-preview">
             <span class="lunar-tile-badge">AI Code Review</span>
             <div class="lunar-tile-open-pill">OPEN CASE STUDY</div>
             <div class="lunar-preview-art">
+              <div class="lunar-laser-scan" aria-hidden="true"></div>
               <div class="lunar-art-title">PR Forge</div>
               <div class="lunar-art-meta">AUTONOMOUS PR AGENT · SWIFT CONCURRENCY</div>
               <div class="lunar-art-codebox">
@@ -190,11 +191,16 @@
         </article>
 
         <!-- Tile 2: Zip to SwiftUI -->
-        <article class="lunar-tile" data-work="zip-to-swiftui" role="button" tabindex="0" aria-label="Zip to SwiftUI Case Study">
+        <article class="lunar-tile reveal-on-scroll" data-work="zip-to-swiftui" role="button" tabindex="0" aria-label="Zip to SwiftUI Case Study">
           <div class="lunar-tile-preview">
             <span class="lunar-tile-badge">Design Compiler</span>
             <div class="lunar-tile-open-pill">OPEN CASE STUDY</div>
             <div class="lunar-preview-art" style="background: radial-gradient(circle at 50% 40%, rgba(50, 40, 100, 0.4) 0%, rgba(11, 11, 11, 0.95) 80%);">
+              <div class="lunar-compiler-flux" aria-hidden="true">
+                <span class="lunar-flux-pill">Design.zip</span>
+                <span class="lunar-flux-arrow">➔</span>
+                <span class="lunar-flux-pill" style="background: rgba(56, 189, 248, 0.2); border-color: rgba(56, 189, 248, 0.4); color: #7dd3fc;">View.swift</span>
+              </div>
               <div class="lunar-art-title">Zip to SwiftUI</div>
               <div class="lunar-art-meta">ASSET BUNDLE → NATIVE SWIFTUI AST</div>
               <div class="lunar-art-codebox">
@@ -219,11 +225,17 @@
         </article>
 
         <!-- Tile 3: Apple mlx-swift -->
-        <article class="lunar-tile" data-work="mlx-swift" role="button" tabindex="0" aria-label="Apple mlx-swift Case Study">
+        <article class="lunar-tile reveal-on-scroll" data-work="mlx-swift" role="button" tabindex="0" aria-label="Apple mlx-swift Case Study">
           <div class="lunar-tile-preview">
             <span class="lunar-tile-badge">Apple Metal GPU</span>
             <div class="lunar-tile-open-pill">OPEN CASE STUDY</div>
             <div class="lunar-preview-art" style="background: radial-gradient(circle at 50% 40%, rgba(20, 80, 80, 0.35) 0%, rgba(11, 11, 11, 0.95) 80%);">
+              <div class="lunar-metal-grid" aria-hidden="true">
+                <span class="m-dot active"></span><span class="m-dot"></span><span class="m-dot active"></span><span class="m-dot"></span>
+                <span class="m-dot"></span><span class="m-dot active"></span><span class="m-dot"></span><span class="m-dot active"></span>
+                <span class="m-dot active"></span><span class="m-dot"></span><span class="m-dot active"></span><span class="m-dot"></span>
+                <span class="m-dot"></span><span class="m-dot active"></span><span class="m-dot"></span><span class="m-dot active"></span>
+              </div>
               <div class="lunar-art-title">Apple mlx-swift</div>
               <div class="lunar-art-meta">METAL GPU CONVOLUTION BOUNDS (PR #467)</div>
               <div class="lunar-art-codebox">
@@ -248,11 +260,16 @@
         </article>
 
         <!-- Tile 4: Navi UPI 2.0 -->
-        <article class="lunar-tile" data-work="navi-upi" role="button" tabindex="0" aria-label="Navi UPI Case Study">
+        <article class="lunar-tile reveal-on-scroll" data-work="navi-upi" role="button" tabindex="0" aria-label="Navi UPI Case Study">
           <div class="lunar-tile-preview">
             <span class="lunar-tile-badge">Fintech Unicorn</span>
             <div class="lunar-tile-open-pill">OPEN CASE STUDY</div>
             <div class="lunar-preview-art" style="background: radial-gradient(circle at 50% 40%, rgba(30, 50, 110, 0.4) 0%, rgba(11, 11, 11, 0.95) 80%);">
+              <div class="lunar-upi-ripple" aria-hidden="true">
+                <div class="upi-wave"></div>
+                <div class="upi-wave w2"></div>
+                <div class="upi-badge">⚡ 180ms · 99.98% SLA</div>
+              </div>
               <div class="lunar-art-title">Navi UPI 2.0</div>
               <div class="lunar-art-meta">SUB-SECOND PAYMENTS · 50M+ SCALE</div>
               <div class="lunar-art-codebox">
@@ -277,11 +294,17 @@
         </article>
 
         <!-- Tile 5: MakeMyTrip -->
-        <article class="lunar-tile" data-work="mmt-flights" role="button" tabindex="0" aria-label="MakeMyTrip Case Study">
+        <article class="lunar-tile reveal-on-scroll" data-work="mmt-flights" role="button" tabindex="0" aria-label="MakeMyTrip Case Study">
           <div class="lunar-tile-preview">
             <span class="lunar-tile-badge">Travel Super-App</span>
             <div class="lunar-tile-open-pill">OPEN CASE STUDY</div>
             <div class="lunar-preview-art" style="background: radial-gradient(circle at 50% 40%, rgba(80, 40, 40, 0.35) 0%, rgba(11, 11, 11, 0.95) 80%);">
+              <div class="lunar-flight-track" aria-hidden="true">
+                <svg width="120" height="24" viewBox="0 0 120 24" fill="none">
+                  <path d="M4 18C30 4 90 4 116 18" stroke="rgba(207, 234, 255, 0.3)" stroke-dasharray="3 3"/>
+                  <circle cx="60" cy="10" r="3.5" fill="#cfeaff" class="flight-blip"/>
+                </svg>
+              </div>
               <div class="lunar-art-title">MMT Flights &amp; Insurance</div>
               <div class="lunar-art-meta">ZERO CANCELLATION ENGINE · 120HZ PROMOTION</div>
               <div class="lunar-art-codebox">
@@ -306,11 +329,16 @@
         </article>
 
         <!-- Tile 6: Big Tech OSS -->
-        <article class="lunar-tile" data-work="bigtech-oss" role="button" tabindex="0" aria-label="Big Tech OSS Case Study">
+        <article class="lunar-tile reveal-on-scroll" data-work="bigtech-oss" role="button" tabindex="0" aria-label="Big Tech OSS Case Study">
           <div class="lunar-tile-preview">
             <span class="lunar-tile-badge">Big Tech Ecosystem</span>
             <div class="lunar-tile-open-pill">OPEN CASE STUDY</div>
             <div class="lunar-preview-art" style="background: radial-gradient(circle at 50% 40%, rgba(30, 80, 50, 0.35) 0%, rgba(11, 11, 11, 0.95) 80%);">
+              <div class="lunar-oss-commits" aria-hidden="true">
+                <span class="c-box l1"></span><span class="c-box l3"></span><span class="c-box l2"></span><span class="c-box l4"></span>
+                <span class="c-box l2"></span><span class="c-box l4 active"></span><span class="c-box l3"></span><span class="c-box l4"></span>
+                <span class="c-tag">58+ PRs UPSTREAM MERGED</span>
+              </div>
               <div class="lunar-art-title">Apple &amp; Google OSS</div>
               <div class="lunar-art-meta">SWIFT TOOLCHAINS · OSV SCANNER</div>
               <div class="lunar-art-codebox">
@@ -350,7 +378,7 @@
 
       <div class="lunar-timeline">
         <!-- 04. Coupang -->
-        <div class="lunar-timeline-row">
+        <div class="lunar-timeline-row reveal-on-scroll">
           <div>
             <h3 class="lunar-exp-role">Senior iOS Engineer</h3>
             <div class="lunar-exp-company">04. Coupang (Current)</div>
@@ -362,7 +390,7 @@
         </div>
 
         <!-- 03. Navi -->
-        <div class="lunar-timeline-row">
+        <div class="lunar-timeline-row reveal-on-scroll">
           <div>
             <h3 class="lunar-exp-role">iOS Engineer</h3>
             <div class="lunar-exp-company">03. Navi Technologies</div>
@@ -374,7 +402,7 @@
         </div>
 
         <!-- 02. MakeMyTrip -->
-        <div class="lunar-timeline-row">
+        <div class="lunar-timeline-row reveal-on-scroll">
           <div>
             <h3 class="lunar-exp-role">Mobile Engineer</h3>
             <div class="lunar-exp-company">02. MakeMyTrip</div>
@@ -386,7 +414,7 @@
         </div>
 
         <!-- 01. Nuclei -->
-        <div class="lunar-timeline-row">
+        <div class="lunar-timeline-row reveal-on-scroll">
           <div>
             <h3 class="lunar-exp-role">Software Engineer (iOS)</h3>
             <div class="lunar-exp-company">01. Nuclei</div>
@@ -412,7 +440,7 @@
       </div>
 
       <div class="lunar-edu-grid">
-        <div class="lunar-edu-card">
+        <div class="lunar-edu-card reveal-on-scroll">
           <h3 class="lunar-edu-degree">Bachelor of Technology (B.Tech) in Computer Science</h3>
           <div class="lunar-edu-inst">First Class with Distinction</div>
           <p class="lunar-edu-desc">
@@ -420,7 +448,7 @@
           </p>
         </div>
 
-        <div class="lunar-edu-card">
+        <div class="lunar-edu-card reveal-on-scroll">
           <h3 class="lunar-edu-degree">Systems Specializations &amp; Toolchain Research</h3>
           <div class="lunar-edu-inst">Apple Silicon Metal GPU &amp; Swift 6 Architecture</div>
           <p class="lunar-edu-desc">
@@ -596,6 +624,6 @@
   </div>
 
   <!-- Engine Scripts -->
-  <script src="assets/js/lunar-engine.js?v=10"></script>
+  <script src="assets/js/lunar-engine.js?v=12"></script>
 </body>
 </html>

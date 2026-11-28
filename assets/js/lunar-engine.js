@@ -44,8 +44,8 @@
       this.cu = 0.4;
       this.lu = 1400;
       this.uu = 3;
-      this.du = 2;     // Spin rate
-      this.fu = 0.5;   // Satellite rate
+      this.du = 6.5;   // Faster cosmic spin rate (visible smooth rotation)
+      this.fu = 1.6;   // Satellite rate (visibly orbiting dot)
       this.pu = 50;
       this.mu = 720;
 
@@ -500,6 +500,13 @@
           this.Pe = true;
           this.grab.classList.add('is-grabbing');
           this.W = 0;
+        });
+
+        this.grab.addEventListener('pointerenter', () => {
+          if (!this.Pe && this.W === 0) {
+            this.W = (Math.random() > 0.5 ? 25 : -25);
+            this.requestFrame();
+          }
         });
 
         this.grab.addEventListener('pointermove', (e) => {
@@ -1111,9 +1118,105 @@
   }
 
   /* ==========================================================================
-     GLOBAL INITIALIZATION
+     8. INTERACTIVE 3D PERSPECTIVE TILT & SPECULAR GLARE CONTROLLER
      ========================================================================== */
-  document.addEventListener('DOMContentLoaded', () => {
+  class Interactive3DController {
+    static init() {
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) return;
+
+      const tiltTargets = document.querySelectorAll('.lunar-tile, .lunar-edu-card, .id-card, .sv-card');
+
+      tiltTargets.forEach((card) => {
+        let glare = card.querySelector('.lunar-card-glare');
+        if (!glare) {
+          glare = document.createElement('div');
+          glare.className = 'lunar-card-glare';
+          card.appendChild(glare);
+        }
+
+        let bounds = null;
+        let isHovered = false;
+        let rafId = null;
+        let targetTiltX = 0;
+        let targetTiltY = 0;
+        let currentTiltX = 0;
+        let currentTiltY = 0;
+
+        const updateTilt = () => {
+          if (!isHovered && Math.abs(currentTiltX) < 0.05 && Math.abs(currentTiltY) < 0.05) {
+            card.style.transform = '';
+            rafId = null;
+            return;
+          }
+
+          currentTiltX += (targetTiltX - currentTiltX) * 0.14;
+          currentTiltY += (targetTiltY - currentTiltY) * 0.14;
+
+          card.style.transform = `perspective(1000px) rotateX(${currentTiltX.toFixed(2)}deg) rotateY(${currentTiltY.toFixed(2)}deg) translateZ(${isHovered ? '10px' : '0px'}) scale3d(${isHovered ? 1.025 : 1}, ${isHovered ? 1.025 : 1}, 1)`;
+
+          rafId = requestAnimationFrame(updateTilt);
+        };
+
+        card.addEventListener('pointerenter', () => {
+          bounds = card.getBoundingClientRect();
+          isHovered = true;
+          if (!rafId) rafId = requestAnimationFrame(updateTilt);
+        });
+
+        card.addEventListener('pointermove', (e) => {
+          if (!bounds) bounds = card.getBoundingClientRect();
+          const mouseX = e.clientX - bounds.left;
+          const mouseY = e.clientY - bounds.top;
+
+          const percentX = mouseX / bounds.width;
+          const percentY = mouseY / bounds.height;
+
+          const normX = (percentX - 0.5) * 2;
+          const normY = (percentY - 0.5) * 2;
+
+          targetTiltX = -normY * 10;
+          targetTiltY = normX * 10;
+
+          card.style.setProperty('--mouse-x', `${(percentX * 100).toFixed(1)}%`);
+          card.style.setProperty('--mouse-y', `${(percentY * 100).toFixed(1)}%`);
+        });
+
+        card.addEventListener('pointerleave', () => {
+          isHovered = false;
+          bounds = null;
+          targetTiltX = 0;
+          targetTiltY = 0;
+        });
+      });
+    }
+  }
+
+  /* ==========================================================================
+     9. SCROLL REVEAL CONTROLLER
+     ========================================================================== */
+  class ScrollRevealController {
+    static init() {
+      const targets = document.querySelectorAll('.reveal-on-scroll');
+      if (!targets.length) return;
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+      targets.forEach((target) => observer.observe(target));
+    }
+  }
+
+  /* ==========================================================================
+     GLOBAL INITIALIZATION (RELIABLE BOOTSTRAPPER)
+     ========================================================================== */
+  const boot = () => {
     // 1. Initialize Procedural Moon
     const moonContainer = document.querySelector('.nh-moon');
     if (moonContainer) {
@@ -1141,6 +1244,18 @@
 
     // 7. Initialize Ask Assistant
     AskAssistantController.init();
-  });
+
+    // 8. Initialize 3D Interactive Card Tilt
+    Interactive3DController.init();
+
+    // 9. Initialize Scroll Reveal
+    ScrollRevealController.init();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
 
 })();
