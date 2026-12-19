@@ -2408,24 +2408,25 @@
       requestAnimationFrame(tick);
     });
 
-    // 14. Brief Ask AI onboarding tooltip (shows for 2.8s once the page is ready)
+    // 14. Brief Ask AI onboarding tooltip (shows for 3s once the dock is visible)
     safeRun('AskTooltip', () => {
       const dock = document.querySelector('.sd-dock');
       const askBtn = document.getElementById('sd-ask-btn');
       if (!dock || !askBtn) return;
 
-      const storageKey = 'lunar_ask_tooltip_seen';
-      try {
-        if (sessionStorage.getItem(storageKey)) return;
-      } catch (e) {}
-
       let shown = false;
+      let pollTimer = null;
+
       const showTooltip = () => {
         if (shown) return;
         shown = true;
-        try {
-          sessionStorage.setItem(storageKey, '1');
-        } catch (e) {}
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+
+        const existing = dock.querySelector('.sd-ask-tooltip');
+        if (existing) existing.remove();
 
         const tip = document.createElement('div');
         tip.className = 'sd-ask-tooltip';
@@ -2443,9 +2444,8 @@
           }, 320);
         };
 
-        // Dismiss immediately if user engages with Ask
+        // Dismiss immediately if user clicks Ask
         askBtn.addEventListener('click', dismiss, { once: true });
-        askBtn.addEventListener('pointerenter', dismiss, { once: true });
 
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
@@ -2453,17 +2453,28 @@
           });
         });
 
-        // Stay visible for 2.8 seconds, then fade out cleanly
-        hideTimer = setTimeout(dismiss, 2800);
+        // Stay visible for 3 seconds, then fade out cleanly
+        hideTimer = setTimeout(dismiss, 3000);
       };
 
-      const schedule = () => setTimeout(showTooltip, 650);
+      const isOverlayGone = () => {
+        if (document.body.classList.contains('is-loading')) return false;
+        const loader = document.getElementById('lunar-loader');
+        if (!loader) return true;
+        return loader.classList.contains('is-loaded');
+      };
 
-      // If intro video / warp overlay is active on index.html, wait until it finishes
-      if (window.__lunarLoading && document.getElementById('lunar-loader')) {
-        window.addEventListener('lunar:earth-ready', schedule, { once: true });
+      if (isOverlayGone()) {
+        setTimeout(showTooltip, 500);
       } else {
-        schedule();
+        // Poll robustly so fast-skip, Escape, video error, or natural warp end never miss the trigger
+        pollTimer = setInterval(() => {
+          if (isOverlayGone()) {
+            clearInterval(pollTimer);
+            pollTimer = null;
+            setTimeout(showTooltip, 450);
+          }
+        }, 120);
       }
     });
   };
