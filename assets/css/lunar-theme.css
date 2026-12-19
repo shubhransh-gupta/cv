@@ -3157,25 +3157,104 @@ body.is-loading .lunar-lang-menu {
 /* ==========================================================================
    INITIAL 3D MOON TELEMETRY PRELOADER (2.4s TELEMETRY CALIBRATION)
    ========================================================================== */
-.lunar-loader-overlay {
+.lunar-loader-overlay,
+.lunar-intro-overlay {
   position: fixed;
   inset: 0;
-  z-index: 50;
-  background: transparent;
+  z-index: 5000;
+  background: #040507;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  padding: 0 16px calc(clamp(48px, 12svh, 120px) + env(safe-area-inset-bottom, 0px));
   opacity: 1;
   visibility: visible;
   transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.65s;
-  pointer-events: none;
+  pointer-events: auto;
+  overflow: hidden;
 }
 
-.lunar-loader-overlay.is-loaded {
+.lunar-loader-overlay.is-loaded,
+.lunar-intro-overlay.is-loaded {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+}
+
+.lunar-intro-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: #040507;
+}
+
+.lunar-intro-progress-track {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+  z-index: 5002;
+}
+
+.lunar-intro-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #94a3b8 0%, #e2f2ff 100%);
+  box-shadow: 0 0 10px rgba(210, 235, 255, 0.8);
+  transition: width 0.12s linear;
+}
+
+.lunar-intro-controls {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right, 0px));
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 5003;
+}
+
+.lunar-intro-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(226, 240, 255, 0.88);
+  background: rgba(12, 14, 18, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(207, 234, 255, 0.28);
+  border-radius: 999px;
+  padding: 8px 14px;
+  min-height: 36px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  white-space: nowrap;
+}
+
+.lunar-intro-btn:hover {
+  color: #ffffff;
+  border-color: rgba(207, 234, 255, 0.72);
+  background: rgba(26, 32, 42, 0.9);
+}
+
+.lunar-intro-skip {
+  border-color: rgba(207, 234, 255, 0.45);
+}
+
+@media (max-width: 767px) {
+  .lunar-intro-controls {
+    right: 50%;
+    transform: translateX(50%);
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  .lunar-intro-btn {
+    padding: 8px 13px;
+    font-size: 10.5px;
+  }
 }
 
 /* State during initial loading: lock scroll & hide below-the-fold sections so rotating 3D Moon is the sole focal point on ALL screen heights */
