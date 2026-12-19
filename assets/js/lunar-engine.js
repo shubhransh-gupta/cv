@@ -2408,54 +2408,75 @@
       requestAnimationFrame(tick);
     });
 
-    // 14. Brief Ask AI onboarding tooltip (shows for 3s once the dock is visible)
+    // 14. Ask AI tooltip: auto-shows briefly (3s) on load, and always shows on hover/focus
     safeRun('AskTooltip', () => {
       const dock = document.querySelector('.sd-dock');
       const askBtn = document.getElementById('sd-ask-btn');
       if (!dock || !askBtn) return;
 
-      let shown = false;
+      const tip = document.createElement('div');
+      tip.className = 'sd-ask-tooltip';
+      tip.setAttribute('role', 'tooltip');
+      tip.textContent = "Too long? Don't read — just ask AI.";
+      dock.appendChild(tip);
+
+      let hideTimer = null;
+      let isHovering = false;
+      let autoShown = false;
       let pollTimer = null;
 
-      const showTooltip = () => {
-        if (shown) return;
-        shown = true;
+      const setVisible = (show) => {
+        tip.classList.toggle('is-visible', !!show);
+      };
+
+      const clearHideTimer = () => {
+        if (hideTimer) {
+          clearTimeout(hideTimer);
+          hideTimer = null;
+        }
+      };
+
+      const showAuto = () => {
+        if (autoShown) return;
+        autoShown = true;
         if (pollTimer) {
           clearInterval(pollTimer);
           pollTimer = null;
         }
-
-        const existing = dock.querySelector('.sd-ask-tooltip');
-        if (existing) existing.remove();
-
-        const tip = document.createElement('div');
-        tip.className = 'sd-ask-tooltip';
-        tip.setAttribute('role', 'status');
-        tip.setAttribute('aria-live', 'polite');
-        tip.textContent = "Too long? Don't read — just ask AI.";
-        dock.appendChild(tip);
-
-        let hideTimer = null;
-        const dismiss = () => {
-          if (hideTimer) clearTimeout(hideTimer);
-          tip.classList.remove('is-visible');
-          setTimeout(() => {
-            try { tip.remove(); } catch (e) {}
-          }, 320);
-        };
-
-        // Dismiss immediately if user clicks Ask
-        askBtn.addEventListener('click', dismiss, { once: true });
-
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            tip.classList.add('is-visible');
-          });
-        });
-
-        // Stay visible for 3 seconds, then fade out cleanly
-        hideTimer = setTimeout(dismiss, 3000);
+        clearHideTimer();
+        setVisible(true);
+        hideTimer = setTimeout(() => {
+          if (!isHovering) setVisible(false);
+          hideTimer = null;
+        }, 3000);
       };
+
+      // Always show on hover / keyboard focus; hide cleanly on leave / blur / click
+      askBtn.addEventListener('pointerenter', () => {
+        isHovering = true;
+        clearHideTimer();
+        setVisible(true);
+      });
+      askBtn.addEventListener('pointerleave', () => {
+        isHovering = false;
+        clearHideTimer();
+        setVisible(false);
+      });
+      askBtn.addEventListener('focus', () => {
+        isHovering = true;
+        clearHideTimer();
+        setVisible(true);
+      });
+      askBtn.addEventListener('blur', () => {
+        isHovering = false;
+        clearHideTimer();
+        setVisible(false);
+      });
+      askBtn.addEventListener('click', () => {
+        isHovering = false;
+        clearHideTimer();
+        setVisible(false);
+      });
 
       const isOverlayGone = () => {
         if (document.body.classList.contains('is-loading')) return false;
@@ -2465,14 +2486,13 @@
       };
 
       if (isOverlayGone()) {
-        setTimeout(showTooltip, 500);
+        setTimeout(showAuto, 500);
       } else {
-        // Poll robustly so fast-skip, Escape, video error, or natural warp end never miss the trigger
         pollTimer = setInterval(() => {
           if (isOverlayGone()) {
             clearInterval(pollTimer);
             pollTimer = null;
-            setTimeout(showTooltip, 450);
+            setTimeout(showAuto, 450);
           }
         }, 120);
       }
