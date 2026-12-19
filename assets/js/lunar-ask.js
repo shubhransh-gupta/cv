@@ -293,9 +293,38 @@
       .trim();
   }
 
-  function matchAnswer(rawQuery) {
+  function getActiveLang(explicitLang) {
+    if (explicitLang) return explicitLang;
+    try {
+      const saved = localStorage.getItem('lunar_lang');
+      if (saved) return saved;
+    } catch (e) {}
+    return 'en';
+  }
+
+  function getUI(explicitLang) {
+    const lang = getActiveLang(explicitLang);
+    const pack = (window.LUNAR_ASK_I18N && window.LUNAR_ASK_I18N[lang]) || null;
+    return {
+      lang,
+      title: (pack && pack.title) || 'Ask Shubhransh AI',
+      subtitle: (pack && pack.subtitle) || 'Interactive portfolio assistant',
+      placeholder: (pack && pack.placeholder) || 'Ask about Shubhransh...',
+      greeting:
+        (pack && pack.greeting) ||
+        "Hi! I'm Shubhransh's assistant. Ask me anything about his experience at Coupang, Navi, MakeMyTrip, or Nuclei, his open-source tools, skills, education, or how to get in touch.",
+      outOfDomain: (pack && pack.outOfDomain) || OUT_OF_DOMAIN_RESPONSE,
+      faqs: (pack && pack.faqs) || FAQ_CHIPS
+    };
+  }
+
+  function matchAnswer(rawQuery, explicitLang) {
+    const lang = getActiveLang(explicitLang);
+    const pack = (window.LUNAR_ASK_I18N && window.LUNAR_ASK_I18N[lang]) || null;
+    const ood = (pack && pack.outOfDomain) || OUT_OF_DOMAIN_RESPONSE;
+
     const q = normalize(rawQuery);
-    if (!q) return OUT_OF_DOMAIN_RESPONSE;
+    if (!q) return ood;
 
     const tokens = q.split(' ').filter(Boolean);
     const tokenSet = new Set(tokens);
@@ -348,15 +377,19 @@
       tokenSet.has(name)
     );
     if (companyHits.length >= 2) {
+      if (pack && pack.answers && pack.answers.experience) return pack.answers.experience;
       const expEntry = KNOWLEDGE_BASE.find((entry) => entry.id === 'experience');
       if (expEntry) return expEntry.answer;
     }
 
     // Require clear portfolio relevance; otherwise return strict out-of-domain response
     if (!bestEntry || bestScore < 2.5) {
-      return OUT_OF_DOMAIN_RESPONSE;
+      return ood;
     }
 
+    if (pack && pack.answers && pack.answers[bestEntry.id]) {
+      return pack.answers[bestEntry.id];
+    }
     return bestEntry.answer;
   }
 
@@ -364,6 +397,7 @@
     faqs: FAQ_CHIPS,
     legacyMap: LEGACY_MAP,
     match: matchAnswer,
+    getUI: getUI,
     outOfDomain: OUT_OF_DOMAIN_RESPONSE
   };
 })();

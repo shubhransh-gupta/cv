@@ -1272,6 +1272,22 @@
       const kb = window.LUNAR_ASK_KB;
       if (!kb) return;
 
+      const getCurrentLang = () => {
+        try {
+          return localStorage.getItem('lunar_lang') || document.documentElement.lang || 'en';
+        } catch (e) {
+          return 'en';
+        }
+      };
+
+      const initialUI = typeof kb.getUI === 'function' ? kb.getUI(getCurrentLang()) : {
+        title: 'Ask Shubhransh AI',
+        subtitle: 'Interactive portfolio assistant',
+        placeholder: 'Ask about Shubhransh...',
+        greeting: "Hi! I'm Shubhransh's assistant. Ask me anything about his experience at Coupang, Navi, MakeMyTrip, or Nuclei, his open-source tools, skills, education, or how to get in touch.",
+        faqs: kb.faqs
+      };
+
       // Upgrade modal markup cleanly on all pages (single source of truth)
       dialog.classList.add('ask-dialog-chat');
       dialog.innerHTML = `
@@ -1279,15 +1295,15 @@
           <div class="ask-title-group">
             <div class="ask-title">
               <span class="ask-live-dot" aria-hidden="true"></span>
-              <span id="ask-modal-title">Ask Shubhransh AI</span>
+              <span id="ask-modal-title">${initialUI.title}</span>
             </div>
-            <div class="ask-subtitle">Interactive portfolio assistant</div>
+            <div class="ask-subtitle" id="ask-modal-subtitle">${initialUI.subtitle}</div>
           </div>
           <button type="button" class="cs-close-btn ask-close-btn" id="ask-close-btn" aria-label="Close chat">✕</button>
         </div>
 
-        <div class="ask-faq-strip" role="group" aria-label="Frequently asked questions">
-          ${kb.faqs.map((item) =>
+        <div class="ask-faq-strip" id="ask-faq-strip" role="group" aria-label="Frequently asked questions">
+          ${initialUI.faqs.map((item) =>
             `<button type="button" class="ask-faq-chip" data-faq="${item.q.replace(/"/g, '&quot;')}">${item.label}</button>`
           ).join('')}
         </div>
@@ -1299,7 +1315,7 @@
             type="text"
             class="ask-input"
             id="ask-chat-input"
-            placeholder="Ask about Shubhransh..."
+            placeholder="${initialUI.placeholder.replace(/"/g, '&quot;')}"
             aria-label="Ask a question about Shubhransh Gupta"
             maxlength="320"
           />
@@ -1441,30 +1457,53 @@
         }, thinkMs);
       };
 
-      const handleQuestion = (questionText) => {
+      const handleQuestion = (questionText, displayText) => {
         const cleaned = (questionText || '').trim();
         if (!cleaned || isResponding) return;
         isResponding = true;
         if (sendBtn) sendBtn.disabled = true;
 
-        appendMessage('user', cleaned, false);
-        const answer = kb.match(cleaned);
+        appendMessage('user', (displayText || cleaned).trim(), false);
+        const answer = kb.match(cleaned, getCurrentLang());
         streamReply(answer);
       };
 
-      // Initial welcoming AI greeting
-      appendMessage(
-        'bot',
-        "Hi! I'm Shubhransh's assistant. Ask me anything about his experience at Coupang, Navi, MakeMyTrip, or Nuclei, his open-source tools, skills, education, or how to get in touch.",
-        false
-      );
+      // Initial welcoming AI greeting (language-driven)
+      const greetingBubble = appendMessage('bot', initialUI.greeting, false);
 
-      // Quick FAQ chips
-      dialog.querySelectorAll('.ask-faq-chip').forEach((chip) => {
-        chip.addEventListener('click', () => {
-          const q = chip.getAttribute('data-faq');
-          if (q) handleQuestion(q);
+      const bindFaqChips = () => {
+        dialog.querySelectorAll('.ask-faq-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const q = chip.getAttribute('data-faq');
+            const labelText = (chip.textContent || '').replace(/^[^\p{L}\p{N}]+/u, '').trim();
+            if (q) handleQuestion(q, getCurrentLang() === 'en' ? q : (labelText || q));
+          });
         });
+      };
+      bindFaqChips();
+
+      // Live-update Ask AI UI & greeting when the user switches language
+      const syncAskLang = (lang) => {
+        if (typeof kb.getUI !== 'function') return;
+        const ui = kb.getUI(lang);
+        const titleEl = dialog.querySelector('#ask-modal-title');
+        const subEl = dialog.querySelector('#ask-modal-subtitle');
+        const stripEl = dialog.querySelector('#ask-faq-strip');
+        if (titleEl) titleEl.textContent = ui.title;
+        if (subEl) subEl.textContent = ui.subtitle;
+        if (input) input.placeholder = ui.placeholder;
+        if (greetingBubble) greetingBubble.textContent = ui.greeting;
+        if (stripEl) {
+          stripEl.innerHTML = ui.faqs.map((item) =>
+            `<button type="button" class="ask-faq-chip" data-faq="${item.q.replace(/"/g, '&quot;')}">${item.label}</button>`
+          ).join('');
+          bindFaqChips();
+        }
+      };
+
+      window.addEventListener('lunar:lang-change', (e) => {
+        const newLang = (e.detail && e.detail.lang) || getCurrentLang();
+        syncAskLang(newLang);
       });
 
       // Chat form submission
@@ -2213,6 +2252,8 @@
         const targetLeft = activeDock.offsetLeft - (sdBar.clientWidth - activeDock.offsetWidth) / 2;
         sdBar.scrollLeft = Math.max(0, targetLeft);
       }
+
+      window.dispatchEvent(new CustomEvent('lunar:lang-change', { detail: { lang, dict, enDict } }));
     }
   }
 
@@ -2476,7 +2517,18 @@
       const tip = document.createElement('div');
       tip.className = 'sd-ask-tooltip';
       tip.setAttribute('role', 'tooltip');
-      tip.textContent = "TL;DR, just ask AI.";
+
+      const updateTipText = (langOverride) => {
+        const translations = window.LUNAR_I18N_TRANSLATIONS || {};
+        const lang = langOverride || localStorage.getItem('lunar_lang') || 'en';
+        const dict = translations[lang] || {};
+        tip.textContent = dict['ask-tooltip'] || 'TL;DR, just ask AI.';
+      };
+      updateTipText();
+      window.addEventListener('lunar:lang-change', (e) => {
+        updateTipText(e.detail && e.detail.lang);
+      });
+
       document.body.appendChild(tip);
 
       const positionTip = () => {
