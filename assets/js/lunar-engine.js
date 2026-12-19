@@ -495,6 +495,9 @@
     initEvents() {
       const resizeObserver = new ResizeObserver(() => this.onResize());
       resizeObserver.observe(this.root);
+      window.addEventListener('orientationchange', () => {
+        setTimeout(() => this.onResize(), 120);
+      });
 
       if (this.grab) {
         this.grab.addEventListener('pointerdown', (e) => {
@@ -666,6 +669,11 @@
       }, { passive: true });
 
       box.addEventListener('touchend', () => {
+        isHovered = false;
+        box.style.setProperty('--lens-opacity', '0');
+      });
+
+      box.addEventListener('touchcancel', () => {
         isHovered = false;
         box.style.setProperty('--lens-opacity', '0');
       });
@@ -946,6 +954,16 @@
       const heroContactBtn = document.getElementById('heroContactBtn');
       const drawer = document.getElementById('sd-contact-drawer');
       const copyBtn = document.getElementById('sd-copy-email-btn');
+
+      // On narrow mobile viewports where .sd-bar scrolls horizontally, center the active item
+      const bar = document.querySelector('.sd-bar');
+      const activeItem = bar ? bar.querySelector('.sd-item.is-active') : null;
+      if (bar && activeItem && bar.scrollWidth > bar.clientWidth) {
+        requestAnimationFrame(() => {
+          const targetScroll = activeItem.offsetLeft - (bar.clientWidth - activeItem.offsetWidth) / 2;
+          bar.scrollLeft = Math.max(0, targetScroll);
+        });
+      }
 
       const toggleDrawer = (e) => {
         if (e) {
@@ -1280,7 +1298,8 @@
   class Interactive3DController {
     static init() {
       const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (prefersReduced) return;
+      const isTouchOnly = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+      if (prefersReduced || isTouchOnly) return;
 
       const tiltTargets = document.querySelectorAll('.lunar-tile, .lunar-exp-card, .lunar-edu-card, .lunar-rec-card, .sv-card, .sv-tool-card, .id-card');
 

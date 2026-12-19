@@ -59,15 +59,18 @@ html {
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
   text-rendering: optimizeLegibility;
+  overflow-x: clip;
 }
 
 body {
   background-color: var(--bg-page);
   color: var(--text-secondary);
   min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
   position: relative;
-  overflow-x: hidden;
-  padding-bottom: 120px;
+  overflow-x: clip;
+  padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
 }
 
 a {
@@ -92,12 +95,13 @@ button {
   top: 0;
   left: 0;
   right: 0;
-  height: 56px;
+  height: calc(56px + env(safe-area-inset-top, 0px));
   z-index: 100;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
+  gap: 12px;
+  padding: env(safe-area-inset-top, 0px) 24px 0;
   pointer-events: none;
 }
 
@@ -109,6 +113,13 @@ button {
   display: flex;
   align-items: center;
   gap: 16px;
+  min-width: 0;
+}
+
+.lunar-brand {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .lunar-back-btn {
@@ -123,10 +134,23 @@ button {
   padding: 6px 10px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
-  background: rgba(18, 18, 20, 0.7);
+  background: rgba(18, 18, 20, 0.78);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .lunar-topbar {
+    padding: env(safe-area-inset-top, 0px) 14px 0;
+    background: linear-gradient(180deg, rgba(11, 11, 11, 0.88) 0%, rgba(11, 11, 11, 0.55) 70%, rgba(11, 11, 11, 0) 100%);
+  }
+  .lunar-back-btn {
+    padding: 6px 10px;
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+  }
 }
 
 .lunar-back-btn:hover {
@@ -154,12 +178,14 @@ button {
   display: flex;
   align-items: center;
   gap: 4px;
+  flex-shrink: 0;
 }
 
 .lunar-lang-btn {
   background: transparent;
   border: none;
-  padding: 3px 5px;
+  padding: 6px 5px;
+  min-height: 32px;
   margin: 0;
   font-family: inherit;
   font-size: 11.5px;
@@ -168,6 +194,9 @@ button {
   cursor: pointer;
   border-radius: 4px;
   transition: color 0.18s ease, text-shadow 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .lunar-lang-btn:hover {
@@ -191,12 +220,12 @@ button {
    ========================================================================== */
 .nh-hero {
   position: relative;
-  min-height: clamp(520px, 94vh, 920px);
+  min-height: clamp(560px, 94svh, 920px);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  padding: 0 16px 56px;
+  padding: calc(64px + env(safe-area-inset-top, 0px)) 16px calc(72px + env(safe-area-inset-bottom, 0px));
   overflow: clip;
 }
 
@@ -238,11 +267,34 @@ button {
   top: 10px;
   left: 50%;
   transform: translateX(-50%);
-  width: calc(min(185vw, 760px));
+  width: min(100vw, 760px);
   aspect-ratio: 1283 / 834.5;
   z-index: 2;
   filter: var(--lunar-drop);
   pointer-events: none;
+}
+
+/* Mobile hero layout: flow Moon above copy so zero overlap ever occurs */
+@media (max-width: 767px) {
+  .nh-hero {
+    min-height: 100svh;
+    min-height: 100dvh;
+    justify-content: center;
+    gap: 10px;
+    padding: calc(64px + env(safe-area-inset-top, 0px)) 16px calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+  .nh-moon {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    width: min(96vw, 420px);
+    margin: 0 auto -22px;
+    flex-shrink: 0;
+  }
+  .nh-clients {
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .nh-moon__canvas {
@@ -454,6 +506,72 @@ button {
   animation: pulse-dot 2.4s infinite;
 }
 
+@media (max-width: 767px) {
+  .nh-name {
+    font-size: 1.4rem;
+  }
+  .nh-role {
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+  .nh-intro {
+    font-size: 0.92rem;
+    line-height: 1.52;
+    margin-bottom: 18px;
+  }
+  .nh-ctas {
+    gap: 10px;
+    margin-bottom: 0;
+    width: 100%;
+  }
+  .nh-cta-primary,
+  .nh-cta-secondary {
+    padding: 11px 20px;
+    font-size: 12.5px;
+    justify-content: center;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 720px) {
+  .nh-hero {
+    gap: 6px;
+    padding: calc(58px + env(safe-area-inset-top, 0px)) 14px calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+  .nh-moon {
+    width: min(84vw, 330px);
+    margin: 0 auto -20px;
+  }
+  .nh-intro {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    margin-bottom: 14px;
+  }
+}
+
+@media (min-width: 768px) and (orientation: portrait), (min-width: 768px) and (min-height: 1100px) {
+  .nh-hero {
+    min-height: 100svh;
+    min-height: 100dvh;
+    justify-content: center;
+    gap: clamp(20px, 3vh, 44px);
+    padding: calc(76px + env(safe-area-inset-top, 0px)) 32px calc(108px + env(safe-area-inset-bottom, 0px));
+  }
+  .nh-moon {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    width: min(88vw, 960px);
+    margin: 0 auto -36px;
+    flex-shrink: 0;
+  }
+  .nh-clients {
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 @keyframes pulse-dot {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.45; transform: scale(0.85); }
@@ -471,6 +589,18 @@ button {
 
 .lunar-section {
   padding: 72px 0 32px;
+}
+
+@media (max-width: 639px) {
+  .lunar-container {
+    padding: 0 16px;
+  }
+  .lunar-section {
+    padding: 48px 0 24px;
+  }
+  .lunar-section-header {
+    margin-bottom: 24px;
+  }
 }
 
 .lunar-section-header {
@@ -672,6 +802,7 @@ button {
   color: var(--lunar-ice);
   opacity: 0.8;
   margin-bottom: 12px;
+  text-align: center;
 }
 
 .lunar-art-codebox {
@@ -680,15 +811,32 @@ button {
   border-radius: 8px;
   padding: 10px 14px;
   width: 90%;
+  max-width: 100%;
   font-family: var(--font-mono);
   font-size: 10px;
   line-height: 1.5;
   color: #94a3b8;
   text-align: left;
   position: relative;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
   transform: translateZ(12px);
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+@media (max-width: 480px) {
+  .lunar-preview-art {
+    padding: 16px 12px;
+  }
+  .lunar-art-meta {
+    font-size: 10px;
+    margin-bottom: 8px;
+  }
+  .lunar-art-codebox {
+    width: 96%;
+    padding: 8px 10px;
+    font-size: 9px;
+  }
 }
 
 .lunar-tile:hover .lunar-art-codebox {
@@ -849,6 +997,8 @@ button {
 .lunar-oss-commits {
   display: flex;
   align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
   gap: 5px;
   margin-bottom: 8px;
 }
@@ -890,6 +1040,8 @@ button {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   margin-bottom: 6px;
 }
 
@@ -970,8 +1122,12 @@ button {
 .lunar-expand-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   padding: 13px 28px;
+  max-width: 100%;
+  text-align: center;
+  line-height: 1.35;
   background: #11141c;
   border: 1px solid rgba(207, 234, 255, 0.25);
   border-radius: var(--radius-pill);
@@ -982,6 +1138,18 @@ button {
   cursor: pointer;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+.lunar-expand-btn .expand-arrow {
+  flex-shrink: 0;
+}
+
+@media (max-width: 639px) {
+  .lunar-expand-btn {
+    padding: 12px 18px;
+    font-size: 12px;
+    border-radius: 18px;
+  }
 }
 
 .lunar-expand-btn:hover {
@@ -1022,6 +1190,17 @@ button {
   transform-style: preserve-3d;
   will-change: transform, box-shadow, border-color;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+@media (max-width: 639px) {
+  .lunar-exp-card {
+    padding: 22px 18px;
+    gap: 14px;
+  }
+  .lunar-exp-bullet {
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
 }
 
 .lunar-exp-card:hover {
@@ -1252,13 +1431,14 @@ button {
    ========================================================================== */
 .sd-dock {
   position: fixed;
-  bottom: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   z-index: 1000;
   display: flex;
   align-items: center;
   gap: 8px;
+  max-width: calc(100vw - 16px);
 }
 
 .sd-ask {
@@ -1273,6 +1453,8 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
+  white-space: nowrap;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.2s ease;
 }
@@ -1292,7 +1474,13 @@ button {
   display: flex;
   align-items: center;
   position: relative;
+  min-width: 0;
+  scrollbar-width: none;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.sd-bar::-webkit-scrollbar {
+  display: none;
 }
 
 .sd-item {
@@ -1307,6 +1495,43 @@ button {
   color: var(--text-muted);
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.15s ease, background 0.15s ease, box-shadow 0.2s ease;
   user-select: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 767px) {
+  .sd-dock {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    width: calc(100vw - 16px);
+    max-width: 560px;
+    justify-content: center;
+    gap: 6px;
+  }
+  .sd-ask {
+    height: 42px;
+    padding: 0 12px 0 10px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .sd-bar {
+    height: 42px;
+    padding: 3px;
+    flex: 1 1 auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+  }
+  .sd-item {
+    height: 34px;
+    padding: 0 11px;
+    font-size: 12px;
+    gap: 5px;
+    scroll-snap-align: center;
+  }
+  .sd-item:hover {
+    transform: none;
+  }
 }
 
 .sd-item:hover {
@@ -1363,7 +1588,9 @@ button {
   position: absolute;
   bottom: calc(100% + 14px);
   right: 0;
-  width: 320px;
+  width: min(320px, calc(100vw - 24px));
+  max-height: 70dvh;
+  overflow-y: auto;
   background: #141417;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-card);
@@ -1378,6 +1605,18 @@ button {
   animation: drawer-fade-up 0.25s var(--ease-bounce) forwards;
 }
 
+.sd-drawer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  transition: background 0.15s ease;
+}
+
 .sd-drawer.is-open {
   display: flex !important;
 }
@@ -1385,17 +1624,6 @@ button {
 @keyframes drawer-fade-up {
   from { opacity: 0; transform: translateY(10px) scale(0.96); }
   to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-.sd-drawer-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px;
-  border-radius: 10px;
-  font-size: 13px;
-  color: var(--text-secondary);
-  transition: background 0.15s ease;
 }
 
 .sd-drawer-row:hover {
@@ -1440,7 +1668,7 @@ button {
   -webkit-backdrop-filter: blur(12px);
   display: none;
   overflow-y: auto;
-  padding: 60px 20px;
+  padding: clamp(16px, 5vw, 60px) clamp(12px, 3vw, 20px) calc(84px + env(safe-area-inset-bottom, 0px));
 }
 
 .cs-overlay.is-active {
@@ -1453,9 +1681,32 @@ button {
   background: var(--bg-surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
-  padding: 36px 32px 48px;
+  padding: 36px 24px 40px;
   position: relative;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), 0 0 32px rgba(120, 190, 255, 0.1);
+}
+
+@media (max-width: 639px) {
+  .cs-dialog {
+    padding: 44px 18px 28px;
+    border-radius: var(--radius-card);
+  }
+  .cs-close-btn {
+    top: 14px;
+    right: 14px;
+    width: 38px;
+    height: 38px;
+  }
+  .cs-intro {
+    font-size: 14.5px;
+    margin-bottom: 20px;
+  }
+}
+
+@media (max-width: 420px) {
+  .cs-meta-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (min-width: 768px) {
@@ -1593,7 +1844,7 @@ button {
    ABOUT PAGE — CLASSIFIED CYBERNETIC DOSSIER LAYOUT
    ========================================================================== */
 .id-layout {
-  padding-top: 80px;
+  padding-top: calc(76px + env(safe-area-inset-top, 0px));
   max-width: 1040px;
   margin: 0 auto;
 }
@@ -1610,10 +1861,32 @@ button {
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
 }
 
-@media (min-width: 820px) {
+@media (min-width: 640px) and (max-width: 959px) {
+  .id-card {
+    grid-template-columns: 170px 1fr;
+    align-items: center;
+  }
+  .id-telemetry-col {
+    grid-column: 1 / -1;
+    border-left: none;
+    border-top: 1px solid var(--border-subtle);
+    padding-left: 0;
+    padding-top: 16px;
+  }
+}
+
+@media (min-width: 960px) {
   .id-card {
     grid-template-columns: 180px 1fr 240px;
     align-items: center;
+  }
+}
+
+@media (max-width: 639px) {
+  .id-card {
+    padding: 20px 16px;
+    gap: 18px;
+    margin-bottom: 36px;
   }
 }
 
@@ -1636,6 +1909,7 @@ button {
   justify-content: center;
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7), 0 0 20px rgba(120, 190, 255, 0.15);
   cursor: crosshair;
+  touch-action: pan-y;
   --lens-x: -200px;
   --lens-y: -200px;
   --lens-r: 52px;
@@ -1808,19 +2082,23 @@ button {
 
 .id-t-row {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
+  gap: 10px;
   font-family: var(--font-mono);
   font-size: 10.5px;
 }
 
 .id-t-k {
   color: var(--text-dim);
+  flex-shrink: 0;
 }
 
 .id-t-v {
   color: var(--text-secondary);
   font-weight: 500;
+  text-align: right;
+  word-break: break-word;
 }
 
 .id-meta-col {
@@ -1863,6 +2141,8 @@ button {
 .id-row {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
   font-family: var(--font-mono);
   font-size: 11px;
 }
@@ -1871,11 +2151,31 @@ button {
   color: var(--text-dim);
   text-transform: uppercase;
   letter-spacing: 0.08em;
+  flex-shrink: 0;
 }
 
 .id-val {
   color: var(--text-primary);
   font-weight: 500;
+  text-align: right;
+  word-break: break-word;
+}
+
+@media (max-width: 639px) {
+  .id-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .id-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .id-val {
+    text-align: left;
+  }
 }
 
 .id-telemetry-col {
@@ -1887,7 +2187,7 @@ button {
   font-family: var(--font-mono);
 }
 
-@media (max-width: 819px) {
+@media (max-width: 959px) {
   .id-telemetry-col {
     border-left: none;
     border-top: 1px solid var(--border-subtle);
@@ -1912,6 +2212,8 @@ button {
 .id-radar-canvas {
   width: 100%;
   height: 100%;
+  max-width: 240px;
+  object-fit: contain;
 }
 
 .id-clock {
@@ -1967,7 +2269,7 @@ button {
    SERVICES PAGE — 3-CARD OFFER GRID WITH ISOMETRIC ART & PRICING
    ========================================================================== */
 .sv-layout {
-  padding-top: 80px;
+  padding-top: calc(76px + env(safe-area-inset-top, 0px));
   max-width: 1100px;
   margin: 0 auto;
 }
@@ -2125,8 +2427,8 @@ button {
 .sv-stats-row {
   display: flex;
   justify-content: center;
-  gap: 64px;
-  margin: 64px 0;
+  gap: 32px 64px;
+  margin: 56px 0;
   padding: 32px 0;
   border-top: 1px solid var(--border-subtle);
   border-bottom: 1px solid var(--border-subtle);
@@ -2162,7 +2464,7 @@ button {
 .lunar-horizon-cta {
   position: relative;
   text-align: center;
-  padding: 80px 20px 170px;
+  padding: 72px 16px calc(160px + env(safe-area-inset-bottom, 0px));
   overflow: hidden;
   margin-top: 48px;
 }
@@ -2180,7 +2482,7 @@ button {
   bottom: -480px;
   left: 50%;
   transform: translateX(-50%);
-  width: 1400px;
+  width: min(1400px, 180vw);
   height: 600px;
   border-radius: 50%;
   border-top: 1px solid var(--lunar-ice);
@@ -2240,12 +2542,27 @@ button {
 .ask-dialog {
   width: 100%;
   max-width: 580px;
+  max-height: 85dvh;
+  overflow-y: auto;
   background: var(--bg-card);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   padding: 28px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(120, 190, 255, 0.2);
   position: relative;
+}
+
+@media (max-width: 639px) {
+  .ask-modal {
+    padding: 14px;
+  }
+  .ask-dialog {
+    padding: 20px 16px;
+    border-radius: var(--radius-card);
+  }
+  .ask-title {
+    font-size: 14.5px;
+  }
 }
 
 .ask-header {
@@ -2315,7 +2632,10 @@ button {
 
 @media (max-width: 768px) {
   .lunar-rec-container {
-    padding: 0 20px;
+    padding: 0 16px;
+  }
+  .lunar-rec-card {
+    padding: 24px 18px;
   }
 }
 
@@ -2371,6 +2691,8 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 12px;
   border-top: 1px solid var(--border-subtle);
   padding-top: 16px;
 }
@@ -2391,11 +2713,13 @@ button {
 .lunar-rec-verified {
   font-family: var(--font-mono);
   font-size: 10px;
-  padding: 3px 8px;
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
   background: rgba(34, 197, 94, 0.15);
   border: 1px solid rgba(34, 197, 94, 0.35);
   color: #4ade80;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* ==========================================================================
@@ -2408,7 +2732,13 @@ button {
   margin-top: 24px;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 640px) {
+  .sv-tools-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
   .sv-tools-grid {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -2429,6 +2759,12 @@ button {
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
+@media (max-width: 639px) {
+  .sv-tool-card {
+    padding: 22px 18px;
+  }
+}
+
 .sv-tool-card:hover {
   border-color: var(--border-accent);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7), 0 0 30px rgba(120, 190, 255, 0.22);
@@ -2438,6 +2774,8 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   margin-bottom: 12px;
 }
 
@@ -2455,6 +2793,13 @@ button {
   background: rgba(168, 85, 247, 0.2);
   border: 1px solid rgba(168, 85, 247, 0.4);
   color: #d8b4fe;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sv-tool-card .sv-card-tags {
+  max-width: none;
+  justify-content: flex-start;
 }
 
 .sv-tool-desc {
@@ -2468,13 +2813,15 @@ button {
   border-top: 1px solid var(--border-subtle);
   padding-top: 16px;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
 }
 
 .sv-tool-tier {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--lunar-ice);
   font-weight: 600;
 }
@@ -2482,7 +2829,20 @@ button {
 .sv-tool-links {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
+}
+
+.sv-tool-links .lunar-case-link {
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.sv-tool-links .lunar-case-link:hover {
+  color: var(--lunar-ice);
 }
 
 /* ==========================================================================
@@ -2496,7 +2856,7 @@ button {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding-bottom: clamp(60px, 14vh, 120px);
+  padding: 0 16px calc(clamp(48px, 12svh, 120px) + env(safe-area-inset-bottom, 0px));
   opacity: 1;
   visibility: visible;
   transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.65s;
@@ -2509,7 +2869,26 @@ button {
   pointer-events: none;
 }
 
-/* State during initial loading: hide hero copy and sidebars so the rotating 3D Moon is the sole focal point */
+/* State during initial loading: lock scroll & hide below-the-fold sections so rotating 3D Moon is the sole focal point on ALL screen heights */
+body.is-loading {
+  overflow: hidden;
+  height: 100svh;
+  height: 100dvh;
+}
+
+body.is-loading .nh-hero {
+  min-height: 100svh;
+  min-height: 100dvh;
+}
+
+body.is-loading > section:not(.nh-hero),
+body.is-loading > main,
+body.is-loading > footer {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
 body.is-loading .nh-copy,
 body.is-loading .nh-clients,
 body.is-loading .lunar-topbar,
@@ -2608,14 +2987,29 @@ body.is-loading .nh-moon__grab {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   font-family: var(--font-mono);
   font-size: 10px;
   color: var(--text-dim);
   letter-spacing: 0.08em;
-  white-space: nowrap;
 }
 
 .lunar-loader-telemetry span {
   white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .lunar-loader-content {
+    padding: 12px 12px;
+    width: 100%;
+  }
+  .lunar-loader-status {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+  .lunar-loader-telemetry {
+    font-size: 9px;
+    gap: 4px 6px;
+  }
 }
