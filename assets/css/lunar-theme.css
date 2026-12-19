@@ -103,6 +103,7 @@ button {
   gap: 12px;
   padding: env(safe-area-inset-top, 0px) 24px 0;
   pointer-events: none;
+  background: linear-gradient(180deg, rgba(11, 11, 11, 0.9) 0%, rgba(11, 11, 11, 0.52) 68%, rgba(11, 11, 11, 0) 100%);
 }
 
 .lunar-topbar > * {
@@ -1689,8 +1690,8 @@ body.is-loading .lunar-lang-menu {
 
 @media (max-width: 767px) {
   .sd-dock {
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    width: calc(100vw - 16px);
+    bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) - 20px));
+    width: calc(100vw - 12px);
     max-width: 560px;
     justify-content: center;
     gap: 6px;
@@ -2647,14 +2648,19 @@ body.is-loading .lunar-lang-menu {
 }
 
 /* ==========================================================================
-   LUNAR HORIZON BOTTOM CTA BANNER (RMOON ALTITUDE RETICLE)
+   LUNAR HORIZON BOTTOM CTA BANNER — BRIGHT EARTH GLOBE & ORBITAL SATELLITE
    ========================================================================== */
 .lunar-horizon-cta {
   position: relative;
   text-align: center;
-  padding: 72px 16px calc(160px + env(safe-area-inset-bottom, 0px));
+  padding: 72px 16px calc(245px + env(safe-area-inset-bottom, 0px));
   overflow: hidden;
   margin-top: 48px;
+}
+
+.lunar-horizon-cta .lunar-container {
+  position: relative;
+  z-index: 4;
 }
 
 .lunar-horizon-title {
@@ -2665,46 +2671,161 @@ body.is-loading .lunar-lang-menu {
   letter-spacing: -0.02em;
 }
 
+/* Orbital Satellite Monitoring Scene */
+.lunar-sat-scene {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(920px, 100vw);
+  height: 225px;
+  pointer-events: none;
+  z-index: 2;
+  overflow: visible;
+}
+
+.lunar-sat-orbit-path {
+  fill: none;
+  stroke: rgba(160, 212, 255, 0.34);
+  stroke-width: 1.1;
+  stroke-dasharray: 5 7;
+}
+
+.lunar-sat-craft {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lunar-sat-float 6.5s ease-in-out infinite;
+}
+
+.lunar-sat-beam {
+  animation: lunar-sat-beam-pulse 3.6s ease-in-out infinite;
+  transform-origin: 460px 66px;
+}
+
+.lunar-sat-beacon {
+  animation: lunar-sat-blink 1.8s ease-in-out infinite;
+}
+
+.lunar-sat-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lunar-sat-ping-wave 2.8s ease-out infinite;
+}
+
+.lunar-sat-ping-delay {
+  animation-delay: 1.4s;
+}
+
+.lunar-sat-star {
+  animation: lunar-sat-twinkle 3.8s ease-in-out infinite alternate;
+}
+
+@keyframes lunar-sat-float {
+  0%, 100% { transform: translate(0px, 0px) rotate(-1.5deg); }
+  50% { transform: translate(6px, -7px) rotate(1.5deg); }
+}
+
+@keyframes lunar-sat-beam-pulse {
+  0%, 100% { opacity: 0.48; }
+  50% { opacity: 0.85; }
+}
+
+@keyframes lunar-sat-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+@keyframes lunar-sat-ping-wave {
+  0% { transform: scale(0.45); opacity: 0.85; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+@keyframes lunar-sat-twinkle {
+  0% { opacity: 0.25; }
+  100% { opacity: 0.95; }
+}
+
+/* Bright Glowing Earth Limb anchored cleanly to bottom edge */
 .lunar-horizon-arc {
   position: absolute;
-  bottom: -480px;
+  bottom: -535px;
   left: 50%;
   transform: translateX(-50%);
-  width: min(1400px, 180vw);
-  height: 600px;
+  width: min(1480px, 190vw);
+  height: 620px;
   border-radius: 50%;
-  border-top: 1px solid var(--lunar-ice);
-  background: radial-gradient(circle at 50% 0%, rgba(70, 150, 255, 0.15) 0%, transparent 70%);
+  border-top: 2px solid rgba(218, 240, 255, 0.95);
+  background:
+    radial-gradient(ellipse 68% 36% at 50% 0%, rgba(190, 232, 255, 0.48) 0%, rgba(64, 158, 255, 0.34) 24%, rgba(20, 72, 165, 0.22) 52%, transparent 78%),
+    repeating-radial-gradient(ellipse 90% 100% at 50% 120%, rgba(160, 215, 255, 0.08) 0px, rgba(160, 215, 255, 0.08) 1px, transparent 1px, transparent 42px);
   pointer-events: none;
-  box-shadow: 0 -4px 32px rgba(120, 190, 255, 0.4);
+  z-index: 1;
+  box-shadow:
+    0 -2px 16px rgba(175, 224, 255, 0.82),
+    0 -14px 48px rgba(56, 152, 255, 0.48),
+    0 -36px 96px rgba(24, 102, 225, 0.26),
+    inset 0 18px 54px rgba(120, 200, 255, 0.34);
+}
+
+.lunar-horizon-arc::before {
+  content: '';
+  position: absolute;
+  inset: -1px 12% auto;
+  height: 3px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.95) 50%, transparent 100%);
+  filter: blur(1.5px);
 }
 
 .lunar-reticle {
   position: absolute;
-  bottom: 48px;
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--lunar-ice);
-  letter-spacing: 0.1em;
+  font-size: 9.5px;
+  color: rgba(226, 244, 255, 0.95);
+  letter-spacing: 0.12em;
   pointer-events: none;
+  z-index: 3;
+  text-shadow: 0 0 12px rgba(96, 184, 255, 0.9), 0 1px 4px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
 }
 
 .lunar-reticle-line {
   width: 1px;
-  height: 48px;
+  height: 22px;
   background: repeating-linear-gradient(
     to bottom,
-    var(--lunar-ice) 0,
-    var(--lunar-ice) 4px,
-    transparent 4px,
-    transparent 8px
+    rgba(207, 234, 255, 0.88) 0,
+    rgba(207, 234, 255, 0.88) 3px,
+    transparent 3px,
+    transparent 6px
   );
+}
+
+@media (max-width: 767px) {
+  .lunar-horizon-cta {
+    padding: 64px 16px calc(220px + env(safe-area-inset-bottom, 0px));
+  }
+  .lunar-sat-scene {
+    width: min(620px, 118vw);
+    height: 195px;
+    bottom: 6px;
+  }
+  .lunar-horizon-arc {
+    bottom: -540px;
+    width: 210vw;
+    height: 615px;
+  }
+  .lunar-reticle {
+    bottom: max(84px, calc(env(safe-area-inset-bottom, 0px) + 64px));
+    font-size: 8.5px;
+    letter-spacing: 0.08em;
+  }
 }
 
 /* ==========================================================================
