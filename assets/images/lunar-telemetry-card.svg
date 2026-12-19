@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 210" width="100%" fill="none">
+  <defs>
+    <linearGradient id="space-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050506"/>
+      <stop offset="50%" stop-color="#0b0b0e"/>
+      <stop offset="100%" stop-color="#121318"/>
+    </linearGradient>
+    <radialGradient id="sun-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="30%" stop-color="#cfeaff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moon-sphere" cx="35%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="45%" stop-color="#94a3b8"/>
+      <stop offset="82%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </radialGradient>
+    <clipPath id="card-clip">
+      <rect x="1.5" y="1.5" width="917" height="207" rx="16"/>
+    </clipPath>
+    <filter id="soft-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <style>
+    @keyframes twA { 0%, 100% { opacity: 0.18; } 50% { opacity: 0.95; } }
+    @keyframes twB { 0%, 100% { opacity: 0.88; } 50% { opacity: 0.15; } }
+    @keyframes orb1 { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes orb2 { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
+    @keyframes pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+    .sA { animation: twA 2.8s ease-in-out infinite; }
+    .sB { animation: twB 3.6s ease-in-out infinite; }
+    .ring-slow { animation: orb1 24s linear infinite; transform-origin: 700px 105px; }
+    .ring-mid { animation: orb2 14s linear infinite; transform-origin: 700px 105px; }
+    .ring-fast { animation: orb1 7s linear infinite; transform-origin: 700px 105px; }
+    .blink-dot { animation: pulse 2s ease-in-out infinite; }
+    .title { font: 700 28px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: #f8fafc; letter-spacing: -0.02em; }
+    .role { font: 600 11px 'SFMono-Regular', Consolas, Menlo, monospace; fill: #cfeaff; letter-spacing: 0.14em; }
+    .meta { font: 400 12.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; fill: #94a3b8; }
+    .chip { font: 600 10px 'SFMono-Regular', Consolas, Menlo, monospace; fill: #cbd5e1; letter-spacing: 0.08em; }
+  </style>
+
+  <!-- Card frame -->
+  <rect x="1.5" y="1.5" width="917" height="207" rx="16" fill="url(#space-bg)" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.2"/>
+
+  <g clip-path="url(#card-clip)">
+    <!-- Twinkling starfield -->
+    <circle cx="54" cy="34" r="1.1" fill="#ffffff" class="sA"/>
+    <circle cx="132" cy="176" r="0.9" fill="#e2e8f0" class="sB"/>
+    <circle cx="215" cy="26" r="1.3" fill="#ffffff" class="sA"/>
+    <circle cx="318" cy="184" r="1" fill="#cbd5e1" class="sB"/>
+    <circle cx="420" cy="38" r="1.1" fill="#ffffff" class="sA"/>
+    <circle cx="496" cy="162" r="0.9" fill="#e2e8f0" class="sB"/>
+    <circle cx="562" cy="28" r="1.2" fill="#ffffff" class="sA"/>
+    <circle cx="848" cy="32" r="1.4" fill="#ffffff" class="sB"/>
+    <circle cx="882" cy="172" r="1" fill="#e2e8f0" class="sA"/>
+    <circle cx="788" cy="186" r="0.9" fill="#cbd5e1" class="sB"/>
+    <circle cx="622" cy="178" r="1.1" fill="#ffffff" class="sA"/>
+    <circle cx="96" cy="112" r="0.8" fill="#cbd5e1" class="sB"/>
+    <circle cx="468" cy="84" r="0.8" fill="#ffffff" class="sA"/>
+
+    <!-- Cross-glint hero stars -->
+    <path d="M215 21 V31 M210 26 H220" stroke="#ffffff" stroke-width="0.7" class="sA"/>
+    <path d="M848 26 V38 M842 32 H854" stroke="#ffffff" stroke-width="0.7" class="sB"/>
+
+    <!-- Left side CV Hero Copy -->
+    <circle cx="50" cy="52" r="3.5" fill="#ffffff" filter="url(#soft-glow)" class="blink-dot"/>
+    <text x="64" y="56" class="chip">SHUBHRANSH.IS-A.DEV  //  SOLAR SYSTEM PORTFOLIO</text>
+
+    <text x="46" y="102" class="title">Shubhransh Gupta</text>
+    <text x="46" y="128" class="role">SENIOR IOS ENGINEER  ·  MOBILE ARCHITECT</text>
+    <text x="46" y="154" class="meta">Coupang · Navi · MakeMyTrip · Nuclei  |  50M+ DAU · 99.98% Crash-Free</text>
+    <text x="46" y="176" class="meta">Swift 6 · On-Device AI · Apple &amp; Google OSS · 28 Languages</text>
+
+    <!-- Right side Solar System & Cratered Moon Orrery -->
+    <circle cx="700" cy="105" r="88" stroke="#334155" stroke-width="1" stroke-dasharray="4 7" opacity="0.65"/>
+    <circle cx="700" cy="105" r="64" stroke="#475569" stroke-width="1" stroke-dasharray="3 6" opacity="0.8"/>
+    <circle cx="700" cy="105" r="42" stroke="#64748b" stroke-width="1" opacity="0.6"/>
+
+    <!-- Ambient lunar glow -->
+    <circle cx="700" cy="105" r="34" fill="url(#sun-glow)" opacity="0.45"/>
+
+    <!-- Center Cratered Moon Sphere -->
+    <circle cx="700" cy="105" r="24" fill="url(#moon-sphere)"/>
+    <!-- Lunar Craters -->
+    <circle cx="692" cy="98" r="4.5" fill="#475569" opacity="0.55"/>
+    <circle cx="691" cy="97" r="4.2" fill="none" stroke="#e2e8f0" stroke-width="0.6" opacity="0.45"/>
+    <circle cx="708" cy="112" r="5.5" fill="#334155" opacity="0.6"/>
+    <circle cx="707" cy="111" r="5.1" fill="none" stroke="#cbd5e1" stroke-width="0.6" opacity="0.35"/>
+    <circle cx="704" cy="95" r="2.6" fill="#475569" opacity="0.5"/>
+    <circle cx="688" cy="114" r="3.1" fill="#1e293b" opacity="0.55"/>
+
+    <!-- Orbiting Solar System Bodies (Monochrome) -->
+    <g class="ring-fast">
+      <circle cx="742" cy="105" r="3.2" fill="#e2e8f0" filter="url(#soft-glow)"/>
+    </g>
+    <g class="ring-mid">
+      <circle cx="636" cy="105" r="5" fill="#94a3b8" stroke="#f8fafc" stroke-width="0.8"/>
+      <circle cx="634.5" cy="103.5" r="1.4" fill="#475569"/>
+    </g>
+    <g class="ring-slow">
+      <circle cx="788" cy="105" r="6" fill="#cbd5e1" stroke="#ffffff" stroke-width="0.7"/>
+      <ellipse cx="788" cy="105" rx="12" ry="3.2" stroke="#94a3b8" stroke-width="1" fill="none" transform="rotate(-18 788 105)"/>
+      <circle cx="612" cy="105" r="2.4" fill="#64748b"/>
+    </g>
+  </g>
+</svg>
