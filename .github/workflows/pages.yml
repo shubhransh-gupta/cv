@@ -25,13 +25,67 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build, obfuscate JS, and minify CSS/HTML
+        run: |
+          set -euo pipefail
+          rm -rf _site
+          mkdir -p _site
+          rsync -a \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='.idea' \
+            --exclude='node_modules' \
+            --exclude='_site' \
+            --exclude='README.md' \
+            --exclude='DESIGN.md' \
+            ./ _site/
+
+          npm install --no-save javascript-obfuscator clean-css-cli html-minifier-terser
+
+          for f in _site/assets/js/*.js; do
+            npx javascript-obfuscator "$f" --output "$f" \
+              --compact true \
+              --identifier-names-generator hexadecimal \
+              --rename-globals false \
+              --string-array true \
+              --string-array-encoding base64 \
+              --string-array-threshold 0.75 \
+              --split-strings false \
+              --control-flow-flattening false \
+              --dead-code-injection false \
+              --target browser
+            node --check "$f"
+          done
+
+          for f in _site/assets/css/*.css; do
+            npx cleancss -o "$f" "$f"
+          done
+
+          for f in _site/*.html; do
+            case "$(basename "$f")" in
+              google*.html) continue ;;
+            esac
+            npx html-minifier-terser \
+              --collapse-whitespace \
+              --remove-comments \
+              --remove-redundant-attributes \
+              --minify-css true \
+              --minify-js true \
+              -o "$f" "$f"
+          done
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
       - name: Deploy to GitHub Pages
         id: deployment
