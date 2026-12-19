@@ -2434,7 +2434,7 @@
       requestAnimationFrame(tick);
     });
 
-    // 14. Ask AI tooltip: hidden on landing, shown briefly (2.6s) only when user clicks Ask
+    // 14. Ask AI tooltip: hidden on landing & click; shows strictly on hover/focus over Ask
     safeRun('AskTooltip', () => {
       const askBtn = document.getElementById('sd-ask-btn');
       if (!askBtn) return;
@@ -2445,8 +2445,6 @@
       tip.textContent = "Too long? Don't read — just ask AI.";
       document.body.appendChild(tip);
 
-      let hideTimer = null;
-
       const positionTip = () => {
         const rect = askBtn.getBoundingClientRect();
         const left = Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 8, rect.left));
@@ -2454,15 +2452,20 @@
         tip.style.bottom = `${Math.round(window.innerHeight - rect.top + 12)}px`;
       };
 
-      askBtn.addEventListener('click', () => {
-        if (hideTimer) clearTimeout(hideTimer);
+      const showTip = () => {
         positionTip();
         tip.classList.add('is-visible');
-        hideTimer = setTimeout(() => {
-          tip.classList.remove('is-visible');
-          hideTimer = null;
-        }, 2600);
-      });
+      };
+
+      const hideTip = () => {
+        tip.classList.remove('is-visible');
+      };
+
+      askBtn.addEventListener('pointerenter', showTip);
+      askBtn.addEventListener('pointerleave', hideTip);
+      askBtn.addEventListener('focus', showTip);
+      askBtn.addEventListener('blur', hideTip);
+      askBtn.addEventListener('click', hideTip);
     });
   };
 
