@@ -3154,7 +3154,7 @@ body.is-loading .lunar-lang-menu {
   position: fixed;
   inset: 0;
   z-index: 5000;
-  background: #040507;
+  background: #0b0b0b;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3177,7 +3177,7 @@ body.is-loading .lunar-lang-menu {
   height: 100%;
   object-fit: contain;
   display: block;
-  background: #040507;
+  background: #0b0b0b;
 }
 
 .lunar-intro-progress-track {
