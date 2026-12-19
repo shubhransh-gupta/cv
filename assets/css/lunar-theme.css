@@ -1681,12 +1681,10 @@ body.is-loading .lunar-lang-menu {
   box-shadow: 0 10px 34px rgba(0, 0, 0, 0.85), 0 0 18px rgba(120, 190, 255, 0.32);
 }
 
-/* Ephemeral onboarding tooltip anchored above the Ask button */
+/* Ephemeral tooltip shown right above Ask when user clicks Ask */
 .sd-ask-tooltip {
-  position: absolute;
-  bottom: calc(100% + 12px);
-  left: 0;
-  z-index: 10010;
+  position: fixed;
+  z-index: 2600;
   padding: 8px 13px;
   border-radius: 999px;
   background: rgba(16, 20, 28, 0.96);
@@ -3131,20 +3129,28 @@ body.is-loading .lunar-lang-menu {
   align-self: flex-start;
 }
 
-.ask-bot-avatar {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  background: rgba(120, 190, 255, 0.14);
-  border: 1px solid rgba(120, 190, 255, 0.4);
-  color: var(--lunar-ice);
-  font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 700;
+.ask-bot-avatar,
+.ask-user-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.ask-bot-avatar {
+  background: rgba(120, 190, 255, 0.14);
+  border: 1px solid rgba(120, 190, 255, 0.45);
+  color: var(--lunar-ice);
+  box-shadow: 0 0 10px rgba(120, 190, 255, 0.2);
+}
+
+.ask-user-avatar {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(235, 242, 250, 0.86);
 }
 
 .ask-bubble {
