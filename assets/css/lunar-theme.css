@@ -2680,14 +2680,12 @@ body.is-loading .lunar-lang-menu {
 }
 
 .lunar-sat-craft {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: lunar-sat-float 6.5s ease-in-out infinite;
+  will-change: transform;
 }
 
 .lunar-sat-beam {
   animation: lunar-sat-beam-pulse 3.6s ease-in-out infinite;
-  transform-origin: 460px 66px;
+  will-change: transform, opacity;
 }
 
 .lunar-sat-beacon {

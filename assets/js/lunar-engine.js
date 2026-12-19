@@ -2178,6 +2178,72 @@
 
     // 11. Initialize Projects Showcase Expander
     safeRun('ProjectsExpander', () => ProjectsExpanderController.init());
+
+    // 12. Initialize Footer Orbital Satellite Sweep
+    safeRun('SatelliteOrbit', () => {
+      const scenes = document.querySelectorAll('.lunar-sat-scene');
+      if (!scenes.length) return;
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      scenes.forEach((svg) => {
+        const orbitPath = svg.querySelector('.lunar-sat-orbit-path');
+        const craft = svg.querySelector('.lunar-sat-craft');
+        const beam = svg.querySelector('.lunar-sat-beam');
+        const pings = svg.querySelectorAll('.lunar-sat-ping');
+        if (!orbitPath || !craft || typeof orbitPath.getTotalLength !== 'function') return;
+
+        const totalLen = orbitPath.getTotalLength();
+        const pivotX = 460;
+        const pivotY = 49;
+
+        const placeAt = (u) => {
+          const clamped = Math.max(0.08, Math.min(0.92, u));
+          const dist = clamped * totalLen;
+          const pt = orbitPath.getPointAtLength(dist);
+          const pPrev = orbitPath.getPointAtLength(Math.max(0, dist - 3));
+          const pNext = orbitPath.getPointAtLength(Math.min(totalLen, dist + 3));
+          const rad = Math.atan2(pNext.y - pPrev.y, pNext.x - pPrev.x);
+          const deg = (rad * 180) / Math.PI;
+          const tf = `translate(${pt.x.toFixed(2)} ${pt.y.toFixed(2)}) rotate(${deg.toFixed(2)}) translate(${-pivotX} ${-pivotY})`;
+
+          craft.setAttribute('transform', tf);
+          if (beam) beam.setAttribute('transform', tf);
+
+          if (pings.length) {
+            // Normal pointing straight down from the satellite's dish toward the Earth limb
+            const nx = -Math.sin(rad);
+            const ny = Math.cos(rad);
+            const groundDist = 92;
+            const gx = pt.x + nx * groundDist;
+            const gy = pt.y + ny * groundDist;
+            pings.forEach((ring) => {
+              ring.setAttribute('cx', gx.toFixed(1));
+              ring.setAttribute('cy', gy.toFixed(1));
+            });
+          }
+        };
+
+        // Start cleanly centered on the dashed arc
+        placeAt(0.5);
+        if (reduced) return;
+
+        // Smooth back-and-forth orbital sweep (full round-trip ~14s)
+        const periodMs = 14000;
+        const minU = 0.14;
+        const maxU = 0.86;
+        const midU = (minU + maxU) * 0.5;
+        const ampU = (maxU - minU) * 0.5;
+        const start = performance.now();
+
+        const step = (now) => {
+          const phase = ((now - start) / periodMs) * Math.PI * 2;
+          const u = midU + ampU * Math.sin(phase);
+          placeAt(u);
+          requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+    });
   };
 
   if (document.readyState === 'loading') {
