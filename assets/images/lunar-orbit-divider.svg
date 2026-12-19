@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 22" width="100%" height="22" fill="none">
+  <defs>
+    <linearGradient id="lunar-line" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="18%" stop-color="#94a3b8" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="82%" stop-color="#94a3b8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="l-glow" x="-30%" y="-80%" width="160%" height="260%">
+      <feGaussianBlur stdDeviation="2.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <style>
+    @keyframes sweep { 0% { transform: translateX(-200px); } 100% { transform: translateX(1320px); } }
+    @keyframes twinkle { 0%, 100% { opacity: 0.28; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.2); } }
+    .sat-sweep { animation: sweep 5.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    .crater-node { animation: twinkle 2.8s ease-in-out infinite; transform-origin: center; }
+  </style>
+
+  <line x1="0" y1="11" x2="1200" y2="11" stroke="#334155" stroke-width="0.8" stroke-opacity="0.5"/>
+  <line x1="90" y1="11" x2="1110" y2="11" stroke="url(#lunar-line)" stroke-width="1.3"/>
+
+  <!-- Lunar phase / orbital nodes -->
+  <circle cx="320" cy="11" r="2.2" fill="#94a3b8" class="crater-node"/>
+  <circle cx="600" cy="11" r="4.5" fill="#0b0b0d" stroke="#cfeaff" stroke-width="1.2" filter="url(#l-glow)"/>
+  <circle cx="600" cy="11" r="1.8" fill="#ffffff" class="crater-node"/>
+  <circle cx="880" cy="11" r="2.2" fill="#94a3b8" class="crater-node"/>
+
+  <!-- Sweeping lunar probe glint -->
+  <g class="sat-sweep">
+    <ellipse cx="0" cy="11" rx="70" ry="2" fill="#cfeaff" opacity="0.55" filter="url(#l-glow)"/>
+    <circle cx="0" cy="11" r="2" fill="#ffffff"/>
+  </g>
+</svg>

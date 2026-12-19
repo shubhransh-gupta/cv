@@ -1,12 +1,26 @@
-# Shubhransh Gupta — Portfolio & CV
+<div align="center">
 
-Interactive deep-space portfolio and CV for **Shubhransh Gupta** (Senior iOS Engineer & Mobile Architect), showcasing production engineering experience across **Coupang, Navi, MakeMyTrip, and Nuclei**, upstream open-source contributions, and free developer tools.
+<!-- 🌑 ROTATING 3D MOON HERO BANNER -->
+<a href="https://shubhransh.is-a.dev/">
+  <img src="https://raw.githubusercontent.com/shubhransh-gupta/shubhransh-gupta/main/assets/lunar-moon-banner.gif" width="100%" alt="Shubhransh Gupta — Senior iOS Engineer &amp; Mobile Architect"/>
+</a>
 
-- **Live site:** [shubhransh.is-a.dev](https://shubhransh.is-a.dev/)
-- **GitHub Pages mirror:** [shubhransh-gupta.github.io/cv](https://shubhransh-gupta.github.io/cv/)
-- **Resume (PDF):** [Shubhransh-Gupta-Resume.pdf](https://shubhransh.is-a.dev/assets/resume/Shubhransh-Gupta-Resume.pdf)
+<br/>
 
----
+<!-- 🛰️ MONOCHROME LUNAR ACTION BADGES -->
+[![Live Portfolio](https://img.shields.io/badge/LIVE-SHUBHRANSH.IS--A.DEV-18181B?style=for-the-badge&logo=safari&logoColor=white&labelColor=09090B)](https://shubhransh.is-a.dev/)
+[![GitHub Pages](https://img.shields.io/badge/MIRROR-GITHUB_PAGES-18181B?style=for-the-badge&logo=github&logoColor=white&labelColor=09090B)](https://shubhransh-gupta.github.io/cv/)
+[![Resume PDF](https://img.shields.io/badge/RESUME-VIEW_PDF-18181B?style=for-the-badge&logo=adobeacrobatreader&logoColor=white&labelColor=09090B)](https://shubhransh.is-a.dev/assets/resume/Shubhransh-Gupta-Resume.pdf)
+[![Email](https://img.shields.io/badge/CONTACT-EMAIL-18181B?style=for-the-badge&logo=gmail&logoColor=white&labelColor=09090B)](mailto:gupta.subhransh@gmail.com)
+
+<br/><br/>
+
+<!-- 🪐 ANIMATED SOLAR SYSTEM & CRATERED MOON TELEMETRY CARD -->
+<img src="assets/images/lunar-telemetry-card.svg" width="100%" alt="Shubhransh Gupta Solar System &amp; Cratered Moon Portfolio Card"/>
+
+<img src="assets/images/lunar-orbit-divider.svg" width="100%" height="22" alt="Lunar Orbit Divider"/>
+
+</div>
 
 ## Highlights & Interactive UX
 
@@ -19,7 +33,9 @@ Interactive deep-space portfolio and CV for **Shubhransh Gupta** (Senior iOS Eng
 - **Biometric Hover-Reveal Portrait (`about.html`)** — Monochrome pixelated portrait (`profile-pixelated.png`) with a cursor hover reveal lens unveiling the original portrait underneath.
 - **Responsive Across Devices** — Verified layout across phones, iPads, vertical monitors, and desktops with `0` horizontal overflow and iOS safe-area dock handling.
 
----
+<div align="center">
+  <img src="assets/images/lunar-orbit-divider.svg" width="100%" height="22" alt="Lunar Orbit Divider"/>
+</div>
 
 ## Pages
 
@@ -32,7 +48,9 @@ Interactive deep-space portfolio and CV for **Shubhransh Gupta** (Senior iOS Eng
 | [`contributions.html`](contributions.html) | Upstream open-source contributions overview |
 | [`faq.html`](faq.html) | Frequently asked questions |
 
----
+<div align="center">
+  <img src="assets/images/lunar-orbit-divider.svg" width="100%" height="22" alt="Lunar Orbit Divider"/>
+</div>
 
 ## Featured Open-Source Tools & Games
 
@@ -49,7 +67,9 @@ All tools featured in this portfolio are free and open-source:
 - **[Courier City](https://github.com/shubhransh-gupta/courier-city)** — 3D cel-shaded open-world browser game across 8 Indian cities (Three.js/WebGL)
 - **[Battle Tanks](https://github.com/shubhransh-gupta/battle-tanks)** — 3D arcade tank combat browser game ([play live](https://playbattletanks.vercel.app/))
 
----
+<div align="center">
+  <img src="assets/images/lunar-orbit-divider.svg" width="100%" height="22" alt="Lunar Orbit Divider"/>
+</div>
 
 ## Repository Structure
 
@@ -70,16 +90,18 @@ All tools featured in this portfolio are free and open-source:
     ├── js/lunar-ask-i18n.js    # Localized Ask AI UI, FAQ chips, and answers
     ├── js/lunar-i18n.js        # 28-language metadata & base translations
     ├── js/lunar-i18n-extra.js  # Extended deep-content translations (87 keys)
-    ├── images/                 # Portraits (profile.png, profile-pixelated.png) & SVGs
+    ├── images/                 # Portraits, Moon/Solar System SVGs & dividers
     ├── resume/                 # Verified PDF resume
     └── video/zola-intro.mp4    # Animated waving AI agent intro video (H.264 + AAC)
 ```
 
----
+<div align="center">
+  <img src="assets/images/lunar-orbit-divider.svg" width="100%" height="22" alt="Lunar Orbit Divider"/>
+</div>
 
 ## Local Development
 
-This is a static site with no build step required. Serve it locally with any static HTTP server (needed for ES/media range requests and video playback):
+This is a static site with no build step required. Serve it locally with any static HTTP server (needed for range requests and intro video playback):
 
 ```bash
 python3 -m http.server 8000
@@ -93,11 +115,12 @@ Then open `http://localhost:8000`.
 
 All changes go through feature branches and Pull Requests to `main` (squash-merged once verified across desktop and mobile viewports). No direct pushes to `main`.
 
----
+<div align="center">
+  <img src="assets/images/lunar-orbit-divider.svg" width="100%" height="22" alt="Lunar Orbit Divider"/>
 
-## Contact
+<!-- 🌑 LUNAR FOOTER -->
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:040404,50:111114,100:040404&height=90&section=footer&text=EXPLORING%20SYSTEMS%20BEYOND%20ORBIT&fontSize=15&fontColor=cfeaff&animation=fadeIn&fontAlignY=70"/>
 
-- **Email:** [gupta.subhransh@gmail.com](mailto:gupta.subhransh@gmail.com)
-- **GitHub:** [github.com/shubhransh-gupta](https://github.com/shubhransh-gupta)
-- **LinkedIn:** [linkedin.com/in/shubhransh-gupta](https://www.linkedin.com/in/shubhransh-gupta/)
-- **Medium:** [medium.com/@Shubhransh-Gupta](https://medium.com/@Shubhransh-Gupta)
+**Email:** [gupta.subhransh@gmail.com](mailto:gupta.subhransh@gmail.com) · **GitHub:** [shubhransh-gupta](https://github.com/shubhransh-gupta) · **LinkedIn:** [shubhransh-gupta](https://www.linkedin.com/in/shubhransh-gupta/) · **Medium:** [@Shubhransh-Gupta](https://medium.com/@Shubhransh-Gupta)
+
+</div>
