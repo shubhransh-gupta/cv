@@ -3432,7 +3432,7 @@ body.is-loading .lunar-lang-menu {
   position: fixed;
   inset: 0;
   z-index: 5000;
-  background: #0b0b0b;
+  background: #040404;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3455,7 +3455,35 @@ body.is-loading .lunar-lang-menu {
   height: 100%;
   object-fit: contain;
   display: block;
-  background: #0b0b0b;
+  background: #040404;
+  transition: opacity 0.35s ease;
+}
+
+.lunar-intro-overlay.is-warping .lunar-intro-video {
+  opacity: 0;
+}
+
+.lunar-warp-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 5001;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  display: block;
+}
+
+.lunar-intro-overlay.is-warping .lunar-warp-canvas {
+  opacity: 1;
+}
+
+.lunar-intro-overlay.is-warping .lunar-intro-controls,
+.lunar-intro-overlay.is-warping .lunar-intro-progress-track {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
 }
 
 .lunar-intro-progress-track {
