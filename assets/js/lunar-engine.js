@@ -1667,7 +1667,7 @@
         }, 780);
       };
 
-      const startStarWarsWarp = (durationMs = 1750) => {
+      const startStarWarsWarp = (durationMs = 3400) => {
         if (finished || warping) return;
         const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (!warpCanvas || reduced) {
@@ -1695,66 +1695,101 @@
         };
         resize();
 
-        const starCount = vw < 768 ? 220 : 340;
+        const starCount = vw < 768 ? 240 : 380;
         const spread = Math.max(vw, vh) * 1.45;
         const stars = Array.from({ length: starCount }, () => {
           const angle = Math.random() * Math.PI * 2;
-          const radius = (0.04 + Math.random() * 0.96) * spread;
+          const radius = (0.05 + Math.random() * 0.95) * spread;
           return {
             x: Math.cos(angle) * radius,
             y: Math.sin(angle) * radius,
-            z: 0.15 + Math.random() * 1.85,
+            z: 0.12 + Math.random() * 1.9,
             pz: 2.0,
             size: 0.7 + Math.random() * 1.9,
-            hue: Math.random() > 0.35 ? '218, 236, 255' : '164, 206, 255'
+            hue: Math.random() > 0.35 ? '218, 236, 255' : '160, 206, 255'
           };
         });
 
+        // 3D depth rings forming the swirling wormhole tunnel
+        const ringCount = 18;
+        const rings = Array.from({ length: ringCount }, (_, i) => ({
+          z: 0.1 + (i / ringCount) * 2.1,
+          twist: i * 0.35
+        }));
+
+        const smoothstep = (a, b, x) => {
+          const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+          return t * t * (3 - 2 * t);
+        };
+
         const startTime = performance.now();
-        // Start revealing homepage Moon slightly before warp dissolves
         let revealed = false;
 
         const tick = (now) => {
           if (finished) return;
           const elapsed = now - startTime;
           const p = Math.min(1, elapsed / durationMs);
-          // Exponential hyperspace acceleration curve
-          const speed = 0.018 + Math.pow(p, 2.3) * 0.145;
-          const cx = vw * 0.5;
-          const cy = vh * 0.5;
 
-          // Motion trail fade for silky Star Wars hyperspace streaks
-          ctx.fillStyle = `rgba(8, 10, 14, ${p < 0.75 ? 0.24 : 0.34})`;
-          ctx.fillRect(0, 0, vw, vh);
+          // 3-stage velocity profile: accelerate into wormhole -> cruise -> smooth deceleration
+          const rampUp = smoothstep(0.0, 0.28, p);
+          const rampDown = 1 - smoothstep(0.64, 1.0, p);
+          const intensity = rampUp * rampDown;
+          const speed = 0.012 + intensity * 0.115;
 
-          // Subtle rotating vortex tunnel rings
+          // Tunnel swirl shifts center slightly like banking through a wormhole
+          const swirlAngle = p * Math.PI * 2.2;
+          const bankAmp = Math.min(vw, vh) * 0.035 * intensity;
+          const cx = vw * 0.5 + Math.cos(swirlAngle) * bankAmp;
+          const cy = vh * 0.5 + Math.sin(swirlAngle * 1.3) * bankAmp * 0.7;
+
+          // During emergence (p > 0.68), clear to reveal the live Moon smoothly underneath
+          const emergence = smoothstep(0.66, 1.0, p);
+          if (emergence > 0.02) {
+            ctx.clearRect(0, 0, vw, vh);
+            ctx.fillStyle = `rgba(6, 8, 12, ${(1 - emergence) * 0.92})`;
+            ctx.fillRect(0, 0, vw, vh);
+          } else {
+            ctx.fillStyle = 'rgba(6, 8, 12, 0.26)';
+            ctx.fillRect(0, 0, vw, vh);
+          }
+
+          const tunnelAlpha = (1 - emergence * 0.95);
+          const fov = Math.min(vw, vh) * (0.62 + intensity * 0.22);
+
+          // Swirling 3D wormhole rings streaming past the camera
           ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(elapsed * 0.0018);
-          for (let r = 0; r < 3; r++) {
-            const rp = (p * 2.2 + r / 3) % 1;
-            const ringR = rp * rp * Math.max(vw, vh) * 0.85;
-            ctx.strokeStyle = `rgba(190, 224, 255, ${(1 - rp) * 0.18 * (0.4 + p * 0.6)})`;
-            ctx.lineWidth = 1.5 + rp * 2.5;
-            ctx.setLineDash([24, 18]);
+          for (let i = 0; i < rings.length; i++) {
+            const rg = rings[i];
+            rg.z -= speed * 0.72;
+            if (rg.z <= 0.08) rg.z += 2.1;
+            const ringR = (fov * 0.68) / rg.z;
+            if (ringR > Math.max(vw, vh) * 1.3) continue;
+            const depthFade = Math.max(0, Math.min(1, (1 - rg.z / 2.2) * (0.28 + intensity * 0.45))) * tunnelAlpha;
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rg.twist + elapsed * 0.0014 * (0.3 + intensity));
+            ctx.strokeStyle = `rgba(176, 218, 255, ${(depthFade * 0.34).toFixed(3)})`;
+            ctx.lineWidth = Math.max(0.8, (2.2 / rg.z) * (0.6 + intensity * 0.6));
+            ctx.setLineDash([Math.max(12, 34 / rg.z), Math.max(10, 22 / rg.z)]);
             ctx.beginPath();
-            ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+            ctx.ellipse(0, 0, ringR, ringR * 0.92, 0, 0, Math.PI * 2);
             ctx.stroke();
+            ctx.restore();
           }
           ctx.restore();
 
-          // 3D Starfield projection streaks
-          const fov = Math.min(vw, vh) * 0.65;
+          // 3D Starfield projection streaks (curving slightly with wormhole twist)
           for (let i = 0; i < stars.length; i++) {
             const s = stars[i];
             s.pz = s.z;
             s.z -= speed;
-            if (s.z <= 0.02) {
+            if (s.z <= 0.03) {
               const angle = Math.random() * Math.PI * 2;
-              const radius = (0.04 + Math.random() * 0.96) * spread;
+              const radius = (0.05 + Math.random() * 0.95) * spread;
               s.x = Math.cos(angle) * radius;
               s.y = Math.sin(angle) * radius;
-              s.z = 1.85 + Math.random() * 0.45;
+              s.z = 1.9 + Math.random() * 0.4;
               s.pz = s.z;
               continue;
             }
@@ -1763,8 +1798,8 @@
             const px = cx + (s.x / s.pz) * (fov / spread);
             const py = cy + (s.y / s.pz) * (fov / spread);
 
-            const depthAlpha = Math.min(1, (1 - s.z / 2.2) * (0.55 + p * 0.65));
-            const lw = Math.min(4.2, s.size * (1.25 - s.z * 0.42) * (1 + p * 1.4));
+            const depthAlpha = Math.min(1, (1 - s.z / 2.25) * (0.45 + intensity * 0.7)) * tunnelAlpha;
+            const lw = Math.min(3.8, s.size * (1.2 - s.z * 0.38) * (0.85 + intensity * 1.35));
 
             ctx.strokeStyle = `rgba(${s.hue}, ${depthAlpha.toFixed(3)})`;
             ctx.lineWidth = Math.max(0.7, lw);
@@ -1775,19 +1810,19 @@
             ctx.stroke();
           }
 
-          // Central swirling lunar core glow blooming as we arrive at the Moon
-          const bloom = Math.max(0, (p - 0.55) / 0.45);
-          const coreR = Math.min(vw, vh) * (0.14 + bloom * 0.92);
-          const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR);
-          coreGrad.addColorStop(0, `rgba(240, 248, 255, ${(0.08 + bloom * 0.88).toFixed(3)})`);
-          coreGrad.addColorStop(0.35, `rgba(170, 212, 255, ${(0.05 + bloom * 0.48).toFixed(3)})`);
-          coreGrad.addColorStop(1, 'rgba(11, 11, 11, 0)');
-          ctx.fillStyle = coreGrad;
+          // Subtle wormhole portal aura at center (never an opaque harsh white flash)
+          const portalR = Math.min(vw, vh) * (0.22 + intensity * 0.25 + emergence * 0.35);
+          const portalGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, portalR);
+          portalGrad.addColorStop(0, `rgba(215, 238, 255, ${((0.12 + intensity * 0.32) * (1 - emergence * 0.9)).toFixed(3)})`);
+          portalGrad.addColorStop(0.45, `rgba(110, 178, 255, ${((0.08 + intensity * 0.18) * (1 - emergence)).toFixed(3)})`);
+          portalGrad.addColorStop(1, 'rgba(6, 8, 12, 0)');
+          ctx.fillStyle = portalGrad;
           ctx.beginPath();
-          ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+          ctx.arc(cx, cy, portalR, 0, Math.PI * 2);
           ctx.fill();
 
-          if (!revealed && p >= 0.78) {
+          // Reveal the live 3D Moon underneath right as deceleration begins so we emerge onto it smoothly
+          if (!revealed && p >= 0.66) {
             revealed = true;
             window.__lunarLoading = false;
             document.body.classList.remove('is-loading');
@@ -1801,15 +1836,14 @@
           rafId = requestAnimationFrame(tick);
         };
 
-        // Pre-fill clean dark canvas before first streak frame
-        ctx.fillStyle = '#0b0b0b';
+        ctx.fillStyle = '#040404';
         ctx.fillRect(0, 0, vw, vh);
         rafId = requestAnimationFrame(tick);
       };
 
-      // Skip button triggers a crisp fast warp jump instead of an abrupt vanish
+      // Skip button triggers a crisp wormhole jump (~950ms)
       if (skipBtn) {
-        skipBtn.addEventListener('click', () => startStarWarsWarp(680));
+        skipBtn.addEventListener('click', () => startStarWarsWarp(950));
       }
 
       const syncSoundBtn = (isUnmuted, promptTap = false) => {
@@ -1881,7 +1915,7 @@
 
       video.addEventListener('ended', () => {
         detachAutoUnmute();
-        startStarWarsWarp(1750);
+        startStarWarsWarp(3400);
       });
       video.addEventListener('error', finish);
 
