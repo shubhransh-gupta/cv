@@ -1432,62 +1432,95 @@
   }
 
   /* ==========================================================================
-     11. LUNAR EARTH PRELOADER CONTROLLER (2.4s TELEMETRY CALIBRATION)
+     11. CRT INTRO VIDEO PRELOADER CONTROLLER
      ========================================================================== */
   class LunarPreloaderController {
     static init() {
       const loader = document.getElementById('lunar-loader');
       if (!loader) return;
 
-      const pctEl = document.getElementById('lunar-loader-pct');
+      const video = document.getElementById('lunar-intro-video');
       const barEl = document.getElementById('lunar-loader-bar');
-      const statusEl = document.getElementById('lunar-loader-status');
+      const skipBtn = document.getElementById('lunar-intro-skip');
+      const soundBtn = document.getElementById('lunar-intro-sound');
+      const soundLabel = document.getElementById('lunar-intro-sound-label');
 
-      // 2.4 seconds static loading action allowing 3D orbital simulation to spin up
-      const totalDuration = 2400;
-      const startTime = performance.now();
+      let finished = false;
+      let fallbackTimer = null;
 
-      const statuses = [
-        { t: 0.0, msg: 'INITIALIZING 3D ORBITAL SIMULATION...' },
-        { t: 0.35, msg: 'CALIBRATING POINT-CLOUD TELEMETRY...' },
-        { t: 0.70, msg: 'RESOLVING GEODETIC ORBITS...' },
-        { t: 0.92, msg: 'SYSTEM READY // ACCESS GRANTED' }
-      ];
-
-      const step = (now) => {
-        const elapsed = now - startTime;
-        const progress = Math.min(1, elapsed / totalDuration);
-        const easeProgress = Math.min(1, Math.pow(progress, 0.92));
-        const pct = Math.floor(easeProgress * 100);
-
-        if (pctEl) pctEl.textContent = (pct < 10 ? '0' : '') + pct + '%';
-        if (barEl) barEl.style.width = pct + '%';
-
-        if (statusEl) {
-          for (let i = statuses.length - 1; i >= 0; i--) {
-            if (progress >= statuses[i].t) {
-              statusEl.textContent = statuses[i].msg;
-              break;
-            }
-          }
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        if (fallbackTimer) clearTimeout(fallbackTimer);
+        if (barEl) barEl.style.width = '100%';
+        window.__lunarLoading = false;
+        document.body.classList.remove('is-loading');
+        loader.classList.add('is-loaded');
+        window.dispatchEvent(new CustomEvent('lunar:earth-ready'));
+        if (video) {
+          try { video.pause(); } catch (e) {}
         }
-
-        if (progress < 1) {
-          requestAnimationFrame(step);
-        } else {
-          setTimeout(() => {
-            window.__lunarLoading = false;
-            document.body.classList.remove('is-loading');
-            loader.classList.add('is-loaded');
-            window.dispatchEvent(new CustomEvent('lunar:earth-ready'));
-            setTimeout(() => {
-              try { loader.remove(); } catch (e) {}
-            }, 850);
-          }, 150);
-        }
+        setTimeout(() => {
+          try { loader.remove(); } catch (e) {}
+        }, 750);
       };
 
-      requestAnimationFrame(step);
+      // Skip button always lets user enter immediately
+      if (skipBtn) {
+        skipBtn.addEventListener('click', finish);
+      }
+
+      // Mute / Unmute toggle for spoken audio intro
+      if (soundBtn && video) {
+        soundBtn.addEventListener('click', () => {
+          video.muted = !video.muted;
+          const isUnmuted = !video.muted;
+          soundBtn.setAttribute('aria-pressed', isUnmuted ? 'true' : 'false');
+          soundBtn.setAttribute('aria-label', isUnmuted ? 'Mute intro audio' : 'Unmute intro audio');
+          if (soundLabel) soundLabel.textContent = isUnmuted ? 'Sound On' : 'Sound Off';
+          if (video.paused) {
+            video.play().catch(() => {});
+          }
+        });
+      }
+
+      // Escape key skips intro cleanly
+      const onKey = (e) => {
+        if (e.key === 'Escape' && !finished) {
+          finish();
+          document.removeEventListener('keydown', onKey);
+        }
+      };
+      document.addEventListener('keydown', onKey);
+
+      if (!video) {
+        finish();
+        return;
+      }
+
+      video.addEventListener('timeupdate', () => {
+        if (video.duration && barEl) {
+          const pct = Math.min(100, (video.currentTime / video.duration) * 100);
+          barEl.style.width = pct.toFixed(1) + '%';
+        }
+      });
+
+      video.addEventListener('ended', finish);
+      video.addEventListener('error', finish);
+
+      // Start playback muted for reliable autoplay across iOS Safari & Chrome
+      video.muted = true;
+      video.playsInline = true;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // If autoplay is strictly blocked, reveal page shortly instead of trapping user
+          setTimeout(finish, 900);
+        });
+      }
+
+      // Safety fallback in case video stalls or network is slow (12.5s max)
+      fallbackTimer = setTimeout(finish, 12500);
     }
   }
 
