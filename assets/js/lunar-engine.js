@@ -2476,7 +2476,7 @@
       const tip = document.createElement('div');
       tip.className = 'sd-ask-tooltip';
       tip.setAttribute('role', 'tooltip');
-      tip.textContent = "Too long? Don't read — just ask AI.";
+      tip.textContent = "TL;DR, just ask AI.";
       document.body.appendChild(tip);
 
       const positionTip = () => {
