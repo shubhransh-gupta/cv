@@ -1261,34 +1261,206 @@
   }
 
   /* ==========================================================================
-     7. ASK ASSISTANT Q&A CONTROLLER
+     7. ASK ASSISTANT LIVE CHAT & FAQ CONTROLLER (LOCAL KB — ZERO EXTERNAL APIS)
      ========================================================================== */
   class AskAssistantController {
     static init() {
-      const quickPills = document.querySelectorAll('.ask-prompt-pill');
-      const responseBox = document.getElementById('ask-response');
+      const modal = document.getElementById('ask-modal');
+      const dialog = modal && modal.querySelector('.ask-dialog');
+      if (!modal || !dialog) return;
 
-      const ANSWERS = {
-        'scale': 'Shubhransh has engineered mobile architectures serving over 50M+ daily active users across Coupang, Navi, MakeMyTrip & Nuclei with a sustained 99.98% crash-free reliability rate.',
-        'concurrency': 'Specialized in Swift 6 strict concurrency, actor isolation, elimination of data races, and low-level Instruments Time Profiler / Leaks memory leak eradication.',
-        'ai': 'Active developer of on-device AI acceleration using Apple Silicon Metal GPU (mlx-swift) and CoreML INT4/AWQ quantization for private, low-latency client pipelines.',
-        'oss': 'Upstream contributor to Apple (mlx-swift, swift-argument-parser, swift-protobuf, swift-openapi-runtime), Google (osv-scanner), Fastlane, and Tuist.',
-        'contact': 'Direct contact: gupta.subhransh@gmail.com | LinkedIn: linkedin.com/in/shubhransh-gupta | GitHub: github.com/shubhransh-gupta'
+      const kb = window.LUNAR_ASK_KB;
+      if (!kb) return;
+
+      // Upgrade modal markup cleanly on all pages (single source of truth)
+      dialog.classList.add('ask-dialog-chat');
+      dialog.innerHTML = `
+        <div class="ask-header">
+          <div class="ask-title-group">
+            <div class="ask-title">
+              <span class="ask-live-dot" aria-hidden="true"></span>
+              <span id="ask-modal-title">Ask Shubhransh AI</span>
+            </div>
+            <div class="ask-subtitle">Interactive portfolio assistant</div>
+          </div>
+          <button type="button" class="cs-close-btn ask-close-btn" id="ask-close-btn" aria-label="Close chat">✕</button>
+        </div>
+
+        <div class="ask-faq-strip" role="group" aria-label="Frequently asked questions">
+          ${kb.faqs.map((item) =>
+            `<button type="button" class="ask-faq-chip" data-faq="${item.q.replace(/"/g, '&quot;')}">${item.label}</button>`
+          ).join('')}
+        </div>
+
+        <div class="ask-chat-thread" id="ask-chat-thread" role="log" aria-live="polite" aria-label="Conversation"></div>
+
+        <form class="ask-input-row" id="ask-chat-form" autocomplete="off">
+          <input
+            type="text"
+            class="ask-input"
+            id="ask-chat-input"
+            placeholder="Ask about Shubhransh..."
+            aria-label="Ask a question about Shubhransh Gupta"
+            maxlength="320"
+          />
+          <button type="submit" class="ask-send-btn" id="ask-send-btn" aria-label="Send message">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="19" x2="12" y2="5"></line>
+              <polyline points="5 12 12 5 19 12"></polyline>
+            </svg>
+          </button>
+        </form>
+      `;
+
+      const closeBtn = dialog.querySelector('#ask-close-btn');
+      const thread = dialog.querySelector('#ask-chat-thread');
+      const form = dialog.querySelector('#ask-chat-form');
+      const input = dialog.querySelector('#ask-chat-input');
+      const sendBtn = dialog.querySelector('#ask-send-btn');
+
+      if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+          modal.classList.remove('is-active');
+          document.body.style.overflow = '';
+        });
+      }
+
+      const escapeHtml = (str) =>
+        str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+      const formatAssistantHtml = (text) => {
+        let html = escapeHtml(text);
+        // Linkify known portfolio domains & emails safely
+        html = html.replace(
+          /([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g,
+          '<a href="mailto:$1" class="ask-inline-link">$1</a>'
+        );
+        html = html.replace(
+          /\b((?:github|linkedin|medium)\.com\/[^\s,•)]+|shubhransh\.is-a\.dev\/[^\s,•)]+|shubhransh-proxy\.vercel\.app|playbattletanks\.vercel\.app)/g,
+          '<a href="https://$1" target="_blank" rel="noopener" class="ask-inline-link">$1</a>'
+        );
+        html = html.replace(/\n/g, '<br>');
+        return html;
       };
 
-      quickPills.forEach((pill) => {
-        pill.addEventListener('click', () => {
-          const q = pill.getAttribute('data-q');
-          const ans = ANSWERS[q] || 'Shubhransh Gupta is a Senior iOS Engineer at Coupang with 5+ years building consumer platforms for 50M+ users.';
-          if (responseBox) {
-            responseBox.style.opacity = '0';
-            setTimeout(() => {
-              responseBox.textContent = ans;
-              responseBox.style.opacity = '1';
-            }, 120);
-          }
+      const scrollToBottom = () => {
+        thread.scrollTop = thread.scrollHeight;
+      };
+
+      const appendMessage = (role, text, useHtml = false) => {
+        const row = document.createElement('div');
+        row.className = `ask-msg ask-msg-${role}`;
+
+        if (role === 'bot') {
+          const avatar = document.createElement('span');
+          avatar.className = 'ask-bot-avatar';
+          avatar.setAttribute('aria-hidden', 'true');
+          avatar.textContent = 'AI';
+          row.appendChild(avatar);
+        }
+
+        const bubble = document.createElement('div');
+        bubble.className = 'ask-bubble';
+        if (useHtml) bubble.innerHTML = formatAssistantHtml(text);
+        else bubble.textContent = text;
+        row.appendChild(bubble);
+
+        thread.appendChild(row);
+        scrollToBottom();
+        return bubble;
+      };
+
+      const appendTyping = () => {
+        const row = document.createElement('div');
+        row.className = 'ask-msg ask-msg-bot ask-typing-row';
+        row.innerHTML = `
+          <span class="ask-bot-avatar" aria-hidden="true">AI</span>
+          <div class="ask-bubble ask-typing-bubble" aria-label="Thinking">
+            <span></span><span></span><span></span>
+          </div>
+        `;
+        thread.appendChild(row);
+        scrollToBottom();
+        return row;
+      };
+
+      let isResponding = false;
+      let streamTimer = null;
+
+      const streamReply = (fullText) => {
+        const typingRow = appendTyping();
+        const thinkMs = Math.min(720, Math.max(380, Math.floor(fullText.length * 1.6)));
+
+        setTimeout(() => {
+          typingRow.remove();
+          const bubble = appendMessage('bot', '', false);
+          let idx = 0;
+          const stepSize = fullText.length > 260 ? 5 : 3;
+
+          if (streamTimer) clearInterval(streamTimer);
+          streamTimer = setInterval(() => {
+            idx = Math.min(fullText.length, idx + stepSize);
+            bubble.textContent = fullText.slice(0, idx);
+            scrollToBottom();
+            if (idx >= fullText.length) {
+              clearInterval(streamTimer);
+              streamTimer = null;
+              // Replace plain text with safe linkified HTML once finished
+              bubble.innerHTML = formatAssistantHtml(fullText);
+              isResponding = false;
+              if (sendBtn) sendBtn.disabled = false;
+              scrollToBottom();
+            }
+          }, 16);
+        }, thinkMs);
+      };
+
+      const handleQuestion = (questionText) => {
+        const cleaned = (questionText || '').trim();
+        if (!cleaned || isResponding) return;
+        isResponding = true;
+        if (sendBtn) sendBtn.disabled = true;
+
+        appendMessage('user', cleaned, false);
+        const answer = kb.match(cleaned);
+        streamReply(answer);
+      };
+
+      // Initial welcoming AI greeting
+      appendMessage(
+        'bot',
+        "Hi! I'm Shubhransh's assistant. Ask me anything about his experience at Coupang, Navi, MakeMyTrip, or Nuclei, his open-source tools, skills, education, or how to get in touch.",
+        false
+      );
+
+      // Quick FAQ chips
+      dialog.querySelectorAll('.ask-faq-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const q = chip.getAttribute('data-faq');
+          if (q) handleQuestion(q);
         });
       });
+
+      // Chat form submission
+      if (form && input) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const q = input.value.trim();
+          if (!q || isResponding) return;
+          input.value = '';
+          handleQuestion(q);
+        });
+      }
+
+      // Focus input nicely when modal opens
+      const observer = new MutationObserver(() => {
+        if (modal.classList.contains('is-active') && input) {
+          setTimeout(() => {
+            try { input.focus(); } catch (e) {}
+          }, 120);
+        }
+      });
+      observer.observe(modal, { attributes: true, attributeFilter: ['class'] });
     }
   }
 
