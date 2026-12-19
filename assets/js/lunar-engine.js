@@ -1347,6 +1347,24 @@
         thread.scrollTop = thread.scrollHeight;
       };
 
+      const BOT_AVATAR_SVG = `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="3" x2="12" y2="6"></line>
+          <circle cx="12" cy="2.5" r="1" fill="currentColor" stroke="none"></circle>
+          <rect x="4" y="6" width="16" height="13" rx="4"></rect>
+          <circle cx="9.2" cy="12" r="1.4" fill="currentColor" stroke="none"></circle>
+          <circle cx="14.8" cy="12" r="1.4" fill="currentColor" stroke="none"></circle>
+          <path d="M9.5 15.5c1.4 1 3.6 1 5 0"></path>
+        </svg>
+      `;
+
+      const USER_AVATAR_SVG = `
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8.5" r="3.8"></circle>
+          <path d="M5 20a7 7 0 0 1 14 0"></path>
+        </svg>
+      `;
+
       const appendMessage = (role, text, useHtml = false) => {
         const row = document.createElement('div');
         row.className = `ask-msg ask-msg-${role}`;
@@ -1355,7 +1373,7 @@
           const avatar = document.createElement('span');
           avatar.className = 'ask-bot-avatar';
           avatar.setAttribute('aria-hidden', 'true');
-          avatar.textContent = 'AI';
+          avatar.innerHTML = BOT_AVATAR_SVG;
           row.appendChild(avatar);
         }
 
@@ -1364,6 +1382,14 @@
         if (useHtml) bubble.innerHTML = formatAssistantHtml(text);
         else bubble.textContent = text;
         row.appendChild(bubble);
+
+        if (role === 'user') {
+          const avatar = document.createElement('span');
+          avatar.className = 'ask-user-avatar';
+          avatar.setAttribute('aria-hidden', 'true');
+          avatar.innerHTML = USER_AVATAR_SVG;
+          row.appendChild(avatar);
+        }
 
         thread.appendChild(row);
         scrollToBottom();
@@ -1374,7 +1400,7 @@
         const row = document.createElement('div');
         row.className = 'ask-msg ask-msg-bot ask-typing-row';
         row.innerHTML = `
-          <span class="ask-bot-avatar" aria-hidden="true">AI</span>
+          <span class="ask-bot-avatar" aria-hidden="true">${BOT_AVATAR_SVG}</span>
           <div class="ask-bubble ask-typing-bubble" aria-label="Thinking">
             <span></span><span></span><span></span>
           </div>
@@ -2408,94 +2434,35 @@
       requestAnimationFrame(tick);
     });
 
-    // 14. Ask AI tooltip: auto-shows briefly (3s) on load, and always shows on hover/focus
+    // 14. Ask AI tooltip: hidden on landing, shown briefly (2.6s) only when user clicks Ask
     safeRun('AskTooltip', () => {
-      const dock = document.querySelector('.sd-dock');
       const askBtn = document.getElementById('sd-ask-btn');
-      if (!dock || !askBtn) return;
+      if (!askBtn) return;
 
       const tip = document.createElement('div');
       tip.className = 'sd-ask-tooltip';
       tip.setAttribute('role', 'tooltip');
       tip.textContent = "Too long? Don't read — just ask AI.";
-      dock.appendChild(tip);
+      document.body.appendChild(tip);
 
       let hideTimer = null;
-      let isHovering = false;
-      let autoShown = false;
-      let pollTimer = null;
 
-      const setVisible = (show) => {
-        tip.classList.toggle('is-visible', !!show);
+      const positionTip = () => {
+        const rect = askBtn.getBoundingClientRect();
+        const left = Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 8, rect.left));
+        tip.style.left = `${left}px`;
+        tip.style.bottom = `${Math.round(window.innerHeight - rect.top + 12)}px`;
       };
 
-      const clearHideTimer = () => {
-        if (hideTimer) {
-          clearTimeout(hideTimer);
-          hideTimer = null;
-        }
-      };
-
-      const showAuto = () => {
-        if (autoShown) return;
-        autoShown = true;
-        if (pollTimer) {
-          clearInterval(pollTimer);
-          pollTimer = null;
-        }
-        clearHideTimer();
-        setVisible(true);
-        hideTimer = setTimeout(() => {
-          if (!isHovering) setVisible(false);
-          hideTimer = null;
-        }, 3000);
-      };
-
-      // Always show on hover / keyboard focus; hide cleanly on leave / blur / click
-      askBtn.addEventListener('pointerenter', () => {
-        isHovering = true;
-        clearHideTimer();
-        setVisible(true);
-      });
-      askBtn.addEventListener('pointerleave', () => {
-        isHovering = false;
-        clearHideTimer();
-        setVisible(false);
-      });
-      askBtn.addEventListener('focus', () => {
-        isHovering = true;
-        clearHideTimer();
-        setVisible(true);
-      });
-      askBtn.addEventListener('blur', () => {
-        isHovering = false;
-        clearHideTimer();
-        setVisible(false);
-      });
       askBtn.addEventListener('click', () => {
-        isHovering = false;
-        clearHideTimer();
-        setVisible(false);
+        if (hideTimer) clearTimeout(hideTimer);
+        positionTip();
+        tip.classList.add('is-visible');
+        hideTimer = setTimeout(() => {
+          tip.classList.remove('is-visible');
+          hideTimer = null;
+        }, 2600);
       });
-
-      const isOverlayGone = () => {
-        if (document.body.classList.contains('is-loading')) return false;
-        const loader = document.getElementById('lunar-loader');
-        if (!loader) return true;
-        return loader.classList.contains('is-loaded');
-      };
-
-      if (isOverlayGone()) {
-        setTimeout(showAuto, 500);
-      } else {
-        pollTimer = setInterval(() => {
-          if (isOverlayGone()) {
-            clearInterval(pollTimer);
-            pollTimer = null;
-            setTimeout(showAuto, 450);
-          }
-        }, 120);
-      }
     });
   };
 
