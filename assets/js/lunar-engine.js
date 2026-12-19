@@ -1612,18 +1612,22 @@
       if (!loader) return;
 
       const video = document.getElementById('lunar-intro-video');
+      const warpCanvas = document.getElementById('lunar-warp-canvas');
       const barEl = document.getElementById('lunar-loader-bar');
       const skipBtn = document.getElementById('lunar-intro-skip');
       const soundBtn = document.getElementById('lunar-intro-sound');
       const soundLabel = document.getElementById('lunar-intro-sound-label');
 
       let finished = false;
+      let warping = false;
       let fallbackTimer = null;
+      let rafId = null;
 
       const finish = () => {
         if (finished) return;
         finished = true;
         if (fallbackTimer) clearTimeout(fallbackTimer);
+        if (rafId) cancelAnimationFrame(rafId);
         if (barEl) barEl.style.width = '100%';
         window.__lunarLoading = false;
         document.body.classList.remove('is-loading');
@@ -1634,12 +1638,152 @@
         }
         setTimeout(() => {
           try { loader.remove(); } catch (e) {}
-        }, 750);
+        }, 780);
       };
 
-      // Skip button always lets user enter immediately
+      const startStarWarsWarp = (durationMs = 1750) => {
+        if (finished || warping) return;
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!warpCanvas || reduced) {
+          finish();
+          return;
+        }
+        warping = true;
+        if (fallbackTimer) clearTimeout(fallbackTimer);
+        if (barEl) barEl.style.width = '100%';
+        if (video) {
+          try { video.pause(); } catch (e) {}
+        }
+        loader.classList.add('is-warping');
+
+        const ctx = warpCanvas.getContext('2d');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        let vw = window.innerWidth;
+        let vh = window.innerHeight;
+        const resize = () => {
+          vw = window.innerWidth;
+          vh = window.innerHeight;
+          warpCanvas.width = Math.max(1, Math.floor(vw * dpr));
+          warpCanvas.height = Math.max(1, Math.floor(vh * dpr));
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        resize();
+
+        const starCount = vw < 768 ? 220 : 340;
+        const spread = Math.max(vw, vh) * 1.45;
+        const stars = Array.from({ length: starCount }, () => {
+          const angle = Math.random() * Math.PI * 2;
+          const radius = (0.04 + Math.random() * 0.96) * spread;
+          return {
+            x: Math.cos(angle) * radius,
+            y: Math.sin(angle) * radius,
+            z: 0.15 + Math.random() * 1.85,
+            pz: 2.0,
+            size: 0.7 + Math.random() * 1.9,
+            hue: Math.random() > 0.35 ? '218, 236, 255' : '164, 206, 255'
+          };
+        });
+
+        const startTime = performance.now();
+        // Start revealing homepage Moon slightly before warp dissolves
+        let revealed = false;
+
+        const tick = (now) => {
+          if (finished) return;
+          const elapsed = now - startTime;
+          const p = Math.min(1, elapsed / durationMs);
+          // Exponential hyperspace acceleration curve
+          const speed = 0.018 + Math.pow(p, 2.3) * 0.145;
+          const cx = vw * 0.5;
+          const cy = vh * 0.5;
+
+          // Motion trail fade for silky Star Wars hyperspace streaks
+          ctx.fillStyle = `rgba(8, 10, 14, ${p < 0.75 ? 0.24 : 0.34})`;
+          ctx.fillRect(0, 0, vw, vh);
+
+          // Subtle rotating vortex tunnel rings
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(elapsed * 0.0018);
+          for (let r = 0; r < 3; r++) {
+            const rp = (p * 2.2 + r / 3) % 1;
+            const ringR = rp * rp * Math.max(vw, vh) * 0.85;
+            ctx.strokeStyle = `rgba(190, 224, 255, ${(1 - rp) * 0.18 * (0.4 + p * 0.6)})`;
+            ctx.lineWidth = 1.5 + rp * 2.5;
+            ctx.setLineDash([24, 18]);
+            ctx.beginPath();
+            ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // 3D Starfield projection streaks
+          const fov = Math.min(vw, vh) * 0.65;
+          for (let i = 0; i < stars.length; i++) {
+            const s = stars[i];
+            s.pz = s.z;
+            s.z -= speed;
+            if (s.z <= 0.02) {
+              const angle = Math.random() * Math.PI * 2;
+              const radius = (0.04 + Math.random() * 0.96) * spread;
+              s.x = Math.cos(angle) * radius;
+              s.y = Math.sin(angle) * radius;
+              s.z = 1.85 + Math.random() * 0.45;
+              s.pz = s.z;
+              continue;
+            }
+            const sx = cx + (s.x / s.z) * (fov / spread);
+            const sy = cy + (s.y / s.z) * (fov / spread);
+            const px = cx + (s.x / s.pz) * (fov / spread);
+            const py = cy + (s.y / s.pz) * (fov / spread);
+
+            const depthAlpha = Math.min(1, (1 - s.z / 2.2) * (0.55 + p * 0.65));
+            const lw = Math.min(4.2, s.size * (1.25 - s.z * 0.42) * (1 + p * 1.4));
+
+            ctx.strokeStyle = `rgba(${s.hue}, ${depthAlpha.toFixed(3)})`;
+            ctx.lineWidth = Math.max(0.7, lw);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(sx, sy);
+            ctx.stroke();
+          }
+
+          // Central swirling lunar core glow blooming as we arrive at the Moon
+          const bloom = Math.max(0, (p - 0.55) / 0.45);
+          const coreR = Math.min(vw, vh) * (0.14 + bloom * 0.92);
+          const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR);
+          coreGrad.addColorStop(0, `rgba(240, 248, 255, ${(0.08 + bloom * 0.88).toFixed(3)})`);
+          coreGrad.addColorStop(0.35, `rgba(170, 212, 255, ${(0.05 + bloom * 0.48).toFixed(3)})`);
+          coreGrad.addColorStop(1, 'rgba(11, 11, 11, 0)');
+          ctx.fillStyle = coreGrad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (!revealed && p >= 0.78) {
+            revealed = true;
+            window.__lunarLoading = false;
+            document.body.classList.remove('is-loading');
+            window.dispatchEvent(new CustomEvent('lunar:earth-ready'));
+          }
+
+          if (p >= 1) {
+            finish();
+            return;
+          }
+          rafId = requestAnimationFrame(tick);
+        };
+
+        // Pre-fill clean dark canvas before first streak frame
+        ctx.fillStyle = '#0b0b0b';
+        ctx.fillRect(0, 0, vw, vh);
+        rafId = requestAnimationFrame(tick);
+      };
+
+      // Skip button triggers a crisp fast warp jump instead of an abrupt vanish
       if (skipBtn) {
-        skipBtn.addEventListener('click', finish);
+        skipBtn.addEventListener('click', () => startStarWarsWarp(680));
       }
 
       // Mute / Unmute toggle for spoken audio intro
@@ -1650,13 +1794,13 @@
           soundBtn.setAttribute('aria-pressed', isUnmuted ? 'true' : 'false');
           soundBtn.setAttribute('aria-label', isUnmuted ? 'Mute intro audio' : 'Unmute intro audio');
           if (soundLabel) soundLabel.textContent = isUnmuted ? 'Sound On' : 'Sound Off';
-          if (video.paused) {
+          if (video.paused && !warping) {
             video.play().catch(() => {});
           }
         });
       }
 
-      // Escape key skips intro cleanly
+      // Escape key skips intro immediately
       const onKey = (e) => {
         if (e.key === 'Escape' && !finished) {
           finish();
@@ -1666,18 +1810,18 @@
       document.addEventListener('keydown', onKey);
 
       if (!video) {
-        finish();
+        startStarWarsWarp(900);
         return;
       }
 
       video.addEventListener('timeupdate', () => {
-        if (video.duration && barEl) {
+        if (video.duration && barEl && !warping) {
           const pct = Math.min(100, (video.currentTime / video.duration) * 100);
           barEl.style.width = pct.toFixed(1) + '%';
         }
       });
 
-      video.addEventListener('ended', finish);
+      video.addEventListener('ended', () => startStarWarsWarp(1750));
       video.addEventListener('error', finish);
 
       // Start playback muted for reliable autoplay across iOS Safari & Chrome
@@ -1686,13 +1830,13 @@
       const playPromise = video.play();
       if (playPromise && typeof playPromise.catch === 'function') {
         playPromise.catch(() => {
-          // If autoplay is strictly blocked, reveal page shortly instead of trapping user
-          setTimeout(finish, 900);
+          // If autoplay is strictly blocked, jump into the Star Wars warp shortly
+          setTimeout(() => startStarWarsWarp(1400), 900);
         });
       }
 
-      // Safety fallback in case video stalls or network is slow (12.5s max)
-      fallbackTimer = setTimeout(finish, 12500);
+      // Safety fallback in case video stalls or network is slow (16.5s max)
+      fallbackTimer = setTimeout(() => startStarWarsWarp(1500), 16500);
     }
   }
 
