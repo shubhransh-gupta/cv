@@ -1506,11 +1506,91 @@
       return window.LUNAR_I18N_TRANSLATIONS || {};
     }
 
+    static detectDefaultLang() {
+      // Detect visitor region via device timezone (zero network call, privacy-safe).
+      // English is the default for India, Singapore, English-speaking regions, and any unknown timezone.
+      try {
+        const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').trim();
+        const tzMap = {
+          // India & Singapore -> English default (Hindi/Tamil/Malayalam/Kannada/Telugu/Malay/Mandarin available in picker)
+          'Asia/Kolkata': 'en',
+          'Asia/Calcutta': 'en',
+          'Asia/Singapore': 'en',
+          'Europe/London': 'en',
+          'Europe/Dublin': 'en',
+          // East & Southeast Asia
+          'Asia/Seoul': 'kr',
+          'Asia/Tokyo': 'ja',
+          'Asia/Shanghai': 'zh',
+          'Asia/Chongqing': 'zh',
+          'Asia/Beijing': 'zh',
+          'Asia/Harbin': 'zh',
+          'Asia/Urumqi': 'zh',
+          'Asia/Hong_Kong': 'zh',
+          'Asia/Taipei': 'zh',
+          'Asia/Macau': 'zh',
+          'Asia/Kuala_Lumpur': 'ms',
+          'Asia/Kuching': 'ms',
+          'Asia/Brunei': 'ms',
+          // Europe
+          'Europe/Paris': 'fr',
+          'Europe/Brussels': 'fr',
+          'Europe/Luxembourg': 'fr',
+          'Europe/Monaco': 'fr',
+          'Europe/Madrid': 'es',
+          'Europe/Berlin': 'de',
+          'Europe/Vienna': 'de',
+          'Europe/Zurich': 'de',
+          'Europe/Rome': 'it',
+          'Europe/Vatican': 'it',
+          'Europe/San_Marino': 'it',
+          'Europe/Lisbon': 'pt',
+          'Atlantic/Azores': 'pt',
+          'America/Sao_Paulo': 'pt',
+          'Europe/Amsterdam': 'nl',
+          'Europe/Warsaw': 'pl',
+          'Europe/Stockholm': 'sv',
+          'Europe/Copenhagen': 'da',
+          'Europe/Oslo': 'no',
+          'Europe/Helsinki': 'fi',
+          'Europe/Mariehamn': 'fi',
+          'Europe/Prague': 'cs',
+          'Europe/Athens': 'el',
+          'Europe/Bucharest': 'ro',
+          'Europe/Budapest': 'hu',
+          'Europe/Kyiv': 'uk',
+          'Europe/Kiev': 'uk',
+          'Europe/Moscow': 'ru',
+          'Europe/Kaliningrad': 'ru',
+          'Europe/Samara': 'ru',
+          'Europe/Yekaterinburg': 'ru',
+          'Europe/Novosibirsk': 'ru',
+          'Europe/Istanbul': 'tr',
+          'Asia/Istanbul': 'tr',
+          // Latin America Spanish
+          'America/Mexico_City': 'es',
+          'America/Bogota': 'es',
+          'America/Lima': 'es',
+          'America/Santiago': 'es',
+          'America/Argentina/Buenos_Aires': 'es'
+        };
+
+        if (tz && tzMap[tz] && this.translations[tzMap[tz]]) {
+          return tzMap[tz];
+        }
+      } catch (e) {
+        // Ignore Intl errors and fall back to English
+      }
+      return 'en';
+    }
+
     static init() {
       this.renderDropdown();
 
-      const savedLang = localStorage.getItem('lunar_lang') || 'en';
-      const initialLang = this.translations[savedLang] ? savedLang : 'en';
+      const savedLang = localStorage.getItem('lunar_lang');
+      const initialLang = (savedLang && this.translations[savedLang])
+        ? savedLang
+        : this.detectDefaultLang();
       this.apply(initialLang);
 
       // Primary language buttons (EN / KR)
