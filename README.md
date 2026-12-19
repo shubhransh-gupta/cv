@@ -10,12 +10,12 @@ Interactive deep-space portfolio and CV for **Shubhransh Gupta** (Senior iOS Eng
 
 ## Highlights & Interactive UX
 
-- **Waving AI Agent Intro & 3D Star Wars Warp (`index.html`)** — Monochrome animated boy agent (`assets/video/zola-intro.mp4`, `1280×720`, `30 fps`, `12.27s`) with lip-sync, captions, polite US voiceover, welcome/farewell waves, **Sound ON** by default (with smart browser autoplay fallback and auto-unmute on first tap/key), and a real-time 60fps HTML5 Canvas 3D hyperspace vortex transitioning straight onto the homepage Moon.
+- **Fine-Pixelated Waving AI Agent Intro & 3D Wormhole (`index.html`)** — Monochrome `4px` micro-pixelated animated boy agent (`assets/video/zola-intro.mp4`, `1280×720`, `30 fps`, `12.27s`) with lip-sync, captions, polite US voiceover, welcome/farewell waves, **Sound ON** by default (with smart browser autoplay fallback and auto-unmute on first tap/key), and a real-time 60fps `3.4s` HTML5 Canvas 3D wormhole flight that smoothly emerges onto the homepage Moon.
 - **Procedural 3D Moon** — Interactive lunar hero centerpiece with drag/rotation support and crisp mobile/iPad/vertical-monitor scaling.
 - **Global Twinkling Starfield** — Fixed multi-layer canvas starfield (`SpaceStarfield`) running behind every scrollable page with gentle scroll and pointer parallax (`prefers-reduced-motion` respected).
 - **Revolving Orbital Satellite Footer** — Glowing Earth horizon flush behind the floating dock with an animated `SAT-01` satellite sweeping back and forth along its curved dashed orbit, locking its radar beam and concentric ground ping rings to the arc.
-- **Ask Shubhransh AI Chatbot (`assets/js/lunar-ask.js`)** — Live-feeling FAQ + conversational modal with typing indicator, streaming typewriter replies, safe HTML escaping/linkification, and strict domain boundaries — powered 100% by a local hardcoded knowledge base with **zero external APIs**.
-- **28-Language Localization (`assets/js/lunar-i18n.js`)** — Topbar displays `EN / KR / More ▾` covering Indian, Singapore/East Asian, and European languages, with privacy-safe timezone-based default detection and `<meta name="google" content="notranslate">`.
+- **Ask Shubhransh AI Chatbot (`assets/js/lunar-ask.js`, `assets/js/lunar-ask-i18n.js`)** — Live-feeling FAQ + conversational modal with bot & anonymous user SVG avatars, hover-only `"TL;DR, just ask AI."` tooltip, typing indicator, streaming typewriter replies, safe HTML escaping/linkification, language-driven responses, and strict domain boundaries — powered 100% by a local hardcoded knowledge base with **zero external APIs**.
+- **28-Language Localization (`assets/js/lunar-i18n.js`, `assets/js/lunar-i18n-extra.js`)** — Topbar displays `EN / KR / More ▾` covering Indian, Singapore/East Asian, and European languages, with privacy-safe timezone-based default detection, `<meta name="google" content="notranslate">`, and 87 deep-content translation keys for `en`, `kr`, `hi`, `fr`, `es`, `de`, `ja`, and `zh`.
 - **Biometric Hover-Reveal Portrait (`about.html`)** — Monochrome pixelated portrait (`profile-pixelated.png`) with a cursor hover reveal lens unveiling the original portrait underneath.
 - **Responsive Across Devices** — Verified layout across phones, iPads, vertical monitors, and desktops with `0` horizontal overflow and iOS safe-area dock handling.
 
@@ -67,7 +67,9 @@ All tools featured in this portfolio are free and open-source:
     ├── css/lunar-theme.css     # Theme, layout, responsive rules, modals & animations
     ├── js/lunar-engine.js      # Moon, intro warp, satellite orbit, starfield, Ask UI, i18n
     ├── js/lunar-ask.js         # Local hardcoded Ask chatbot knowledge base & matcher
-    ├── js/lunar-i18n.js        # 28-language metadata & translations
+    ├── js/lunar-ask-i18n.js    # Localized Ask AI UI, FAQ chips, and answers
+    ├── js/lunar-i18n.js        # 28-language metadata & base translations
+    ├── js/lunar-i18n-extra.js  # Extended deep-content translations (87 keys)
     ├── images/                 # Portraits (profile.png, profile-pixelated.png) & SVGs
     ├── resume/                 # Verified PDF resume
     └── video/zola-intro.mp4    # Animated waving AI agent intro video (H.264 + AAC)
