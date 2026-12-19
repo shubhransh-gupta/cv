@@ -73,6 +73,24 @@ body {
   padding-bottom: 0;
 }
 
+/* Global Deep-Space Twinkling Starfield (behind all scrollable sections) */
+.lunar-starfield-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100lvh;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+body > main,
+body > section,
+body > footer {
+  position: relative;
+  z-index: 1;
+}
+
 a {
   color: inherit;
   text-decoration: none;

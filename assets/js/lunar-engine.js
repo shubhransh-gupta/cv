@@ -1786,14 +1786,45 @@
         skipBtn.addEventListener('click', () => startStarWarsWarp(680));
       }
 
+      const syncSoundBtn = (isUnmuted, promptTap = false) => {
+        if (!soundBtn) return;
+        soundBtn.setAttribute('aria-pressed', isUnmuted ? 'true' : 'false');
+        soundBtn.setAttribute('aria-label', isUnmuted ? 'Mute intro audio' : 'Unmute intro audio');
+        if (soundLabel) {
+          soundLabel.textContent = isUnmuted ? 'Sound On' : (promptTap ? 'Tap for Sound' : 'Sound Off');
+        }
+      };
+
+      let autoUnmuteAttached = false;
+      const onFirstInteract = (e) => {
+        if (finished || warping || !video) return;
+        // Don't fight explicit Sound or Skip buttons
+        if (e.target && (e.target.closest('#lunar-intro-sound') || e.target.closest('#lunar-intro-skip'))) return;
+        video.muted = false;
+        syncSoundBtn(true);
+        if (video.paused) video.play().catch(() => {});
+        detachAutoUnmute();
+      };
+      const detachAutoUnmute = () => {
+        if (!autoUnmuteAttached) return;
+        autoUnmuteAttached = false;
+        loader.removeEventListener('pointerdown', onFirstInteract);
+        document.removeEventListener('keydown', onFirstInteract);
+      };
+      const attachAutoUnmute = () => {
+        if (autoUnmuteAttached) return;
+        autoUnmuteAttached = true;
+        loader.addEventListener('pointerdown', onFirstInteract, { passive: true });
+        document.addEventListener('keydown', onFirstInteract);
+      };
+
       // Mute / Unmute toggle for spoken audio intro
       if (soundBtn && video) {
         soundBtn.addEventListener('click', () => {
+          detachAutoUnmute();
           video.muted = !video.muted;
           const isUnmuted = !video.muted;
-          soundBtn.setAttribute('aria-pressed', isUnmuted ? 'true' : 'false');
-          soundBtn.setAttribute('aria-label', isUnmuted ? 'Mute intro audio' : 'Unmute intro audio');
-          if (soundLabel) soundLabel.textContent = isUnmuted ? 'Sound On' : 'Sound Off';
+          syncSoundBtn(isUnmuted);
           if (video.paused && !warping) {
             video.play().catch(() => {});
           }
@@ -1803,6 +1834,7 @@
       // Escape key skips intro immediately
       const onKey = (e) => {
         if (e.key === 'Escape' && !finished) {
+          detachAutoUnmute();
           finish();
           document.removeEventListener('keydown', onKey);
         }
@@ -1821,17 +1853,29 @@
         }
       });
 
-      video.addEventListener('ended', () => startStarWarsWarp(1750));
+      video.addEventListener('ended', () => {
+        detachAutoUnmute();
+        startStarWarsWarp(1750);
+      });
       video.addEventListener('error', finish);
 
-      // Start playback muted for reliable autoplay across iOS Safari & Chrome
-      video.muted = true;
+      // Default sound ON; gracefully fall back to muted autoplay if browser blocks unmuted audio
+      video.muted = false;
       video.playsInline = true;
+      syncSoundBtn(true);
       const playPromise = video.play();
       if (playPromise && typeof playPromise.catch === 'function') {
         playPromise.catch(() => {
-          // If autoplay is strictly blocked, jump into the Star Wars warp shortly
-          setTimeout(() => startStarWarsWarp(1400), 900);
+          // Browser autoplay policy blocked initial unmuted audio — play muted and auto-unmute on first tap
+          video.muted = true;
+          syncSoundBtn(false, true);
+          attachAutoUnmute();
+          const mutedPlay = video.play();
+          if (mutedPlay && typeof mutedPlay.catch === 'function') {
+            mutedPlay.catch(() => {
+              setTimeout(() => startStarWarsWarp(1400), 900);
+            });
+          }
         });
       }
 
@@ -2243,6 +2287,125 @@
         };
         requestAnimationFrame(step);
       });
+    });
+
+    // 13. Initialize Global Deep-Space Twinkling Starfield (scroll & hover parallax)
+    safeRun('SpaceStarfield', () => {
+      if (document.querySelector('.lunar-starfield-canvas')) return;
+      const canvas = document.createElement('canvas');
+      canvas.className = 'lunar-starfield-canvas';
+      canvas.setAttribute('aria-hidden', 'true');
+      document.body.insertBefore(canvas, document.body.firstChild);
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let vw = 0;
+      let vh = 0;
+      let stars = [];
+
+      const palette = [
+        '255, 255, 255',
+        '226, 238, 255',
+        '194, 222, 255',
+        '245, 240, 228'
+      ];
+
+      const buildStars = () => {
+        const count = vw < 768 ? 120 : 210;
+        stars = Array.from({ length: count }, (_, i) => {
+          // 3 depth layers for subtle parallax while scrolling through content
+          const layer = i % 10 === 0 ? 2 : (i % 3 === 0 ? 1 : 0);
+          return {
+            x: Math.random() * vw,
+            y: Math.random() * vh,
+            r: layer === 2 ? 1.25 + Math.random() * 0.95 : (layer === 1 ? 0.8 + Math.random() * 0.65 : 0.45 + Math.random() * 0.45),
+            baseAlpha: layer === 2 ? 0.38 + Math.random() * 0.30 : (layer === 1 ? 0.28 + Math.random() * 0.28 : 0.16 + Math.random() * 0.22),
+            twinkleAmp: 0.25 + Math.random() * 0.55,
+            twinkleSpeed: 0.7 + Math.random() * 2.1,
+            phase: Math.random() * Math.PI * 2,
+            parallax: layer === 2 ? 0.19 : (layer === 1 ? 0.10 : 0.045),
+            mouseDepth: layer === 2 ? 10 : (layer === 1 ? 5 : 2),
+            sparkle: layer === 2 && Math.random() > 0.45,
+            color: palette[Math.floor(Math.random() * palette.length)]
+          };
+        });
+      };
+
+      const resize = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        vw = window.innerWidth;
+        vh = window.innerHeight;
+        canvas.width = Math.max(1, Math.floor(vw * dpr));
+        canvas.height = Math.max(1, Math.floor(vh * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildStars();
+      };
+
+      resize();
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resize, 160);
+      }, { passive: true });
+
+      let targetMx = 0;
+      let targetMy = 0;
+      let curMx = 0;
+      let curMy = 0;
+      window.addEventListener('pointermove', (e) => {
+        if (vw < 768) return;
+        targetMx = (e.clientX / vw - 0.5) * 2;
+        targetMy = (e.clientY / vh - 0.5) * 2;
+      }, { passive: true });
+
+      const draw = (timeSec) => {
+        ctx.clearRect(0, 0, vw, vh);
+        const scrollY = window.scrollY || window.pageYOffset || 0;
+        curMx += (targetMx - curMx) * 0.045;
+        curMy += (targetMy - curMy) * 0.045;
+
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const twinkle = reduced
+            ? 1
+            : (1 - s.twinkleAmp * 0.55) + Math.sin(timeSec * s.twinkleSpeed + s.phase) * s.twinkleAmp * 0.55;
+          const alpha = Math.max(0.05, Math.min(1, s.baseAlpha * twinkle));
+
+          let y = (s.y - scrollY * s.parallax + curMy * s.mouseDepth) % vh;
+          if (y < 0) y += vh;
+          let x = (s.x + curMx * s.mouseDepth) % vw;
+          if (x < 0) x += vw;
+
+          ctx.fillStyle = `rgba(${s.color}, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(x, y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Soft pinpoint cross-glint sparkle on hero stars
+          if (s.sparkle && alpha > 0.38) {
+            const len = s.r * 3.4 * alpha;
+            ctx.strokeStyle = `rgba(${s.color}, ${(alpha * 0.42).toFixed(3)})`;
+            ctx.lineWidth = 0.7;
+            ctx.beginPath();
+            ctx.moveTo(x - len, y);
+            ctx.lineTo(x + len, y);
+            ctx.moveTo(x, y - len);
+            ctx.lineTo(x, y + len);
+            ctx.stroke();
+          }
+        }
+      };
+
+      draw(0);
+      if (reduced) return;
+
+      const tick = (now) => {
+        draw(now * 0.001);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
     });
   };
 
