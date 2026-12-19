@@ -1671,6 +1671,59 @@ body.is-loading .lunar-lang-menu {
   box-shadow: 0 10px 34px rgba(0, 0, 0, 0.85), 0 0 18px rgba(120, 190, 255, 0.32);
 }
 
+/* Ephemeral onboarding tooltip anchored above the Ask button */
+.sd-ask-tooltip {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 0;
+  z-index: 10010;
+  padding: 8px 13px;
+  border-radius: 999px;
+  background: rgba(16, 20, 28, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(186, 224, 255, 0.42);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.72), 0 0 18px rgba(120, 190, 255, 0.24);
+  color: #edf5ff;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(8px) scale(0.96);
+  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sd-ask-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 28px;
+  width: 9px;
+  height: 9px;
+  background: rgba(16, 20, 28, 0.96);
+  border-right: 1px solid rgba(186, 224, 255, 0.42);
+  border-bottom: 1px solid rgba(186, 224, 255, 0.42);
+  transform: translateY(-4.5px) rotate(45deg);
+}
+
+.sd-ask-tooltip.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@media (max-width: 767px) {
+  .sd-ask-tooltip {
+    font-size: 11.5px;
+    padding: 7px 12px;
+  }
+  .sd-ask-tooltip::after {
+    left: 22px;
+  }
+}
+
 .sd-bar {
   height: 46px;
   padding: 4px;

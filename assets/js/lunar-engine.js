@@ -2407,6 +2407,65 @@
       };
       requestAnimationFrame(tick);
     });
+
+    // 14. Brief Ask AI onboarding tooltip (shows for 2.8s once the page is ready)
+    safeRun('AskTooltip', () => {
+      const dock = document.querySelector('.sd-dock');
+      const askBtn = document.getElementById('sd-ask-btn');
+      if (!dock || !askBtn) return;
+
+      const storageKey = 'lunar_ask_tooltip_seen';
+      try {
+        if (sessionStorage.getItem(storageKey)) return;
+      } catch (e) {}
+
+      let shown = false;
+      const showTooltip = () => {
+        if (shown) return;
+        shown = true;
+        try {
+          sessionStorage.setItem(storageKey, '1');
+        } catch (e) {}
+
+        const tip = document.createElement('div');
+        tip.className = 'sd-ask-tooltip';
+        tip.setAttribute('role', 'status');
+        tip.setAttribute('aria-live', 'polite');
+        tip.textContent = "Too long? Don't read — just ask AI.";
+        dock.appendChild(tip);
+
+        let hideTimer = null;
+        const dismiss = () => {
+          if (hideTimer) clearTimeout(hideTimer);
+          tip.classList.remove('is-visible');
+          setTimeout(() => {
+            try { tip.remove(); } catch (e) {}
+          }, 320);
+        };
+
+        // Dismiss immediately if user engages with Ask
+        askBtn.addEventListener('click', dismiss, { once: true });
+        askBtn.addEventListener('pointerenter', dismiss, { once: true });
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            tip.classList.add('is-visible');
+          });
+        });
+
+        // Stay visible for 2.8 seconds, then fade out cleanly
+        hideTimer = setTimeout(dismiss, 2800);
+      };
+
+      const schedule = () => setTimeout(showTooltip, 650);
+
+      // If intro video / warp overlay is active on index.html, wait until it finishes
+      if (window.__lunarLoading && document.getElementById('lunar-loader')) {
+        window.addEventListener('lunar:earth-ready', schedule, { once: true });
+      } else {
+        schedule();
+      }
+    });
   };
 
   if (document.readyState === 'loading') {
