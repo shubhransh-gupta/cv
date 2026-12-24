@@ -6,6 +6,7 @@
 - **About Dossier**: [https://shubhransh.is-a.dev/about.html](https://shubhransh.is-a.dev/about.html)
 - **Services & Architecture Consulting**: [https://shubhransh.is-a.dev/services.html](https://shubhransh.is-a.dev/services.html)
 - **AI Systems & Concurrency Lab**: [https://shubhransh-gupta.is-a.dev/](https://shubhransh-gupta.is-a.dev/)
+- **Interactive Desktop OS Portfolio**: [https://sg.is-a.bot/](https://sg.is-a.bot/)
 - **Full Comprehensive Dossier**: [https://shubhransh.is-a.dev/llms-full.txt](https://shubhransh.is-a.dev/llms-full.txt)
 - **Verified Resume (PDF)**: [https://shubhransh.is-a.dev/assets/resume/Shubhransh-Gupta-Resume.pdf](https://shubhransh.is-a.dev/assets/resume/Shubhransh-Gupta-Resume.pdf)
 - **GitHub**: [https://github.com/shubhransh-gupta](https://github.com/shubhransh-gupta)
